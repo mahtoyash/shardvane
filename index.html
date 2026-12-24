@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1224">
 <title>SHARDVANE — Vaults of Mournekeep</title>
 <style>
   :root {
@@ -27,6 +31,7 @@
     overflow: hidden; background: var(--bg); color: var(--text);
     font-family: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
     user-select: none; -webkit-user-select: none; touch-action: none;
+    overscroll-behavior: none;
   }
   #app {
     position: relative; width: 100vw; height: 100dvh;
@@ -388,6 +393,141 @@
     animation: toastIn 0.16s ease-out;
   }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---- TRUE FULL-SCREEN MOBILE PORTRAIT MODE (100vw x 100dvh, edge-to-edge zoomed pixel canvas + floating thumb controls!) ---- */
+  .deck-bg, .deck-strip, .joy-home, .deck-hint, .portrait-only { display: none; }
+  body.portrait #app {
+    position: fixed; inset: 0;
+    width: 100vw; height: 100dvh;
+    background: #08111f;
+  }
+  body.portrait #gameCanvas {
+    width: 100vw; height: 100dvh;
+    box-shadow: none;
+  }
+  body.portrait #hudBtns {
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    right: 6px; left: auto;
+    gap: 3px;
+    align-items: center;
+  }
+  body.portrait .mini-hud-btn {
+    width: 26px; height: 26px; font-size: 10.5px;
+    background: rgba(12, 14, 28, 0.62);
+    border: 1.5px solid rgba(110, 150, 220, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  body.portrait #touchControls {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background: none; border: none; box-shadow: none;
+    padding: 0;
+  }
+  body.portrait .deck-strip {
+    display: flex; align-items: center; gap: 6px;
+    position: fixed;
+    right: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 178px);
+    pointer-events: auto;
+  }
+  body.portrait .deck-pot-group { display: flex; gap: 7px; align-items: center; }
+  body.portrait .deck-hint { display: none; }
+  body.portrait .tbtn-hp, body.portrait .tbtn-mp {
+    position: static; width: auto; height: 34px; padding: 0 10px;
+    border-radius: 999px; flex-direction: row; gap: 4px; font-size: 10px;
+    backdrop-filter: blur(2px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+  body.portrait .tbtn-hp { background: rgba(168, 28, 54, 0.56); border-color: rgba(255, 158, 176, 0.72); }
+  body.portrait .tbtn-mp { background: rgba(24, 86, 182, 0.56); border-color: rgba(145, 210, 255, 0.72); }
+  body.portrait .tbtn sub { font-size: 10px; margin: 0; }
+  body.portrait .deck-main {
+    position: fixed; inset: 0;
+    pointer-events: none;
+  }
+  body.portrait .joy-zone {
+    position: fixed; left: 0; bottom: 0; width: 52vw; height: 42dvh;
+    pointer-events: auto; touch-action: none;
+  }
+  body.portrait .joy-home {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed;
+    left: 18px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+    width: 108px; height: 108px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(20, 32, 62, 0.24) 0%, rgba(10, 14, 28, 0.42) 100%);
+    border: 2px solid rgba(120, 175, 255, 0.42);
+    box-shadow: inset 0 0 14px rgba(76, 201, 255, 0.14);
+    pointer-events: none;
+  }
+  body.portrait .joy-home::before {
+    content: 'MOVE'; font-size: 8.5px; font-weight: 900; letter-spacing: 1.4px;
+    color: rgba(190, 222, 255, 0.55);
+  }
+  body.portrait .joy-home-knob {
+    position: absolute; width: 42px; height: 42px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(140,217,255,0.34), rgba(45,114,210,0.34));
+    border: 2px solid rgba(212,241,255,0.42);
+  }
+  body.portrait .joy-base { z-index: 20; }
+  body.portrait .touch-actions {
+    position: fixed;
+    right: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+    grid-template-columns: 58px 72px;
+    grid-template-rows: 58px 72px;
+    gap: 10px; align-items: center; justify-items: center;
+    pointer-events: auto;
+  }
+  body.portrait .tbtn {
+    backdrop-filter: blur(2px);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+  }
+  body.portrait .tbtn-atk {
+    grid-column: 2; grid-row: 2; width: 72px; height: 72px; font-size: 13px;
+    justify-self: center; align-self: center;
+    background: radial-gradient(circle at 35% 30%, rgba(255,105,124,0.68), rgba(168,28,50,0.62));
+    border-color: rgba(255,190,202,0.85);
+    box-shadow: 0 0 18px rgba(255,79,106,0.32), 0 4px 10px rgba(0,0,0,0.48);
+  }
+  body.portrait .tbtn-skill {
+    grid-column: 1; grid-row: 2; width: 58px; height: 58px; font-size: 11px;
+    background: radial-gradient(circle at 35% 30%, rgba(84,185,255,0.64), rgba(24,78,172,0.58));
+    border-color: rgba(176,228,255,0.82);
+  }
+  body.portrait .tbtn-dash {
+    grid-column: 2; grid-row: 1; width: 56px; height: 56px; font-size: 10.5px;
+    background: radial-gradient(circle at 35% 30%, rgba(164,126,255,0.62), rgba(74,42,158,0.56));
+    border-color: rgba(218,198,255,0.8);
+  }
+  body.portrait .tbtn-use {
+    grid-column: 1; grid-row: 1; width: 54px; height: 54px; font-size: 10.5px;
+    background: rgba(34, 40, 62, 0.56);
+    border-color: rgba(145, 162, 204, 0.72);
+  }
+  body.portrait .tbtn-use.ready {
+    background: radial-gradient(circle at 35% 30%, rgba(255,214,92,0.86), rgba(181,114,16,0.82));
+    border-color: #fff0b3; color: #2a1802;
+  }
+  body.portrait #toastHost {
+    bottom: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 122px);
+    width: 90vw;
+  }
+  body.portrait .toast { font-size: 10.5px; padding: 5px 10px; text-align: center; }
+  /* Compact portrait Start Screen & modals so everything fits smoothly inside 360-430px width */
+  body.portrait .start-wrap { gap: 9px; padding: 8px 2px; max-height: 96dvh; }
+  body.portrait .class-grid { grid-template-columns: 1fr; gap: 7px; max-width: 390px; }
+  body.portrait .class-card { padding: 8px 10px; gap: 4px; }
+  body.portrait .class-preview-box { width: 46px; height: 46px; flex: 0 0 46px; }
+  body.portrait .class-desc { font-size: 10px; line-height: 1.25; }
+  body.portrait .controls-strip { font-size: 9.5px; gap: 4px 8px; padding: 5px 8px; }
+  body.portrait .panel { padding: 12px 12px; }
+  body.portrait .summary-grid { gap: 5px; margin: 9px 0; }
+  body.portrait .summary-cell { font-size: 10px; padding: 5px 7px; }
+  body.portrait .bag-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  body.portrait .slot { min-height: 48px; }
+  body.portrait .portrait-only { display: inline-block; }
 </style>
 </head>
 <body>
@@ -399,22 +539,32 @@
 <div id="hudBtns" class="hidden">
   <button class="mini-hud-btn" id="btnInv" title="Inventory (I)">I</button>
   <button class="mini-hud-btn hidden" id="btnPortal" title="Town Portal (T)">T</button>
+  <button class="mini-hud-btn" id="btnFullscreen" title="Fullscreen">⛶</button>
   <button class="mini-hud-btn" id="btnTouchToggle" title="Toggle Touch Controls">◎</button>
   <button class="mini-hud-btn" id="btnMute" title="Toggle Audio">♪</button>
   <button class="mini-hud-btn" id="btnPause" title="Pause (Esc)">II</button>
 </div>
 
-<!-- Touch Controls -->
+<!-- Touch Controls (floating overlay on landscape; dedicated handheld gamepad deck below screen on mobile portrait!) -->
 <div id="touchControls" class="hidden">
-  <div class="joy-zone" id="joyZone"></div>
-  <div class="joy-base hidden" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div>
-  <div class="touch-actions">
-    <button class="tbtn tbtn-mp" id="tMp">MP<sub id="tMpCnt">0</sub></button>
-    <button class="tbtn tbtn-use" id="tUse">USE</button>
-    <button class="tbtn tbtn-dash" id="tDash">DASH</button>
-    <button class="tbtn tbtn-hp" id="tHp">HP<sub id="tHpCnt">0</sub></button>
-    <button class="tbtn tbtn-skill" id="tSkill">SKL</button>
-    <button class="tbtn tbtn-atk" id="tAtk">ATK</button>
+  <div class="deck-strip">
+    <div class="deck-pot-group">
+      <button class="tbtn tbtn-hp" id="tHp">HP<sub id="tHpCnt">0</sub></button>
+      <button class="tbtn tbtn-mp" id="tMp">MP<sub id="tMpCnt">0</sub></button>
+    </div>
+    <span class="deck-hint">AUTO-AIM · PORTRAIT</span>
+  </div>
+  <div class="deck-main">
+    <div class="joy-zone" id="joyZone">
+      <div class="joy-home" id="joyHome"><div class="joy-home-knob"></div></div>
+    </div>
+    <div class="joy-base hidden" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div>
+    <div class="touch-actions">
+      <button class="tbtn tbtn-use" id="tUse">USE</button>
+      <button class="tbtn tbtn-dash" id="tDash">DASH</button>
+      <button class="tbtn tbtn-skill" id="tSkill">SKL</button>
+      <button class="tbtn tbtn-atk" id="tAtk">ATK</button>
+    </div>
   </div>
 </div>
 
@@ -434,6 +584,7 @@
 
     <div class="start-actions">
       <button class="btn btn-azure" id="btnStartNew" style="padding:12px 28px;font-size:15px;">Enter Cindermere</button>
+      <button class="btn btn-sm" id="btnStartFull">⛶ Fullscreen</button>
       <button class="btn btn-sm" id="btnStartMute">Audio: ON</button>
       <span id="bestScorePill" class="save-pill" style="border-color:#786026;color:#ffe291;">Best: 0 · Floor —</span>
     </div>
@@ -563,7 +714,9 @@
 /* =========================================================================
    1. CONSTANTS, PALETTES, CLASS DEFINITIONS & CONFIG
    ========================================================================= */
-const VW = 640, VH = 360, TS = 16;
+let VW = 640, VH = 360, LW = 320, LH = 180;
+const TS = 16;
+const clampCam = (val, mapPx, viewPx) => mapPx <= viewPx ? (mapPx - viewPx) / 2 : clamp(val, 0, mapPx - viewPx);
 const SAVE_KEY = 'blue_gate_save_v1';
 const META_KEY = 'blue_gate_meta_v1';
 const MAX_BAG = 16;
@@ -3414,6 +3567,8 @@ const state = {
   prompt: null,
   shopStock: {},
   touchForced: false,
+  portraitDeckHidden: false,
+  isPortrait: window.innerHeight > window.innerWidth * 1.08,
   isTouchDevice: ('ontouchstart' in window) || navigator.maxTouchPoints > 0,
   activeBoss: null,
   autosaveTimer: 0,
@@ -3667,8 +3822,8 @@ function enterTown(withSave = true) {
   state.hero.x = state.map.spawn.x;
   state.hero.y = state.map.spawn.y;
   state.hero.poisonTimer = 0; state.hero.slowTimer = 0;
-  state.cam.x = state.hero.x - VW / 2;
-  state.cam.y = state.hero.y - VH / 2;
+  state.cam.x = clampCam(state.hero.x - VW / 2, state.map.W * TS, VW);
+  state.cam.y = clampCam(state.hero.y - VH / 2, state.map.H * TS, VH);
   document.getElementById('btnPortal').classList.add('hidden');
   AudioFX.setMusic('town');
   showBanner('CINDERMERE', 'Ashen Refuge · Visit Merchants or Breach the Riftveil');
@@ -3691,8 +3846,8 @@ function enterCatacomb(floor, customSeed, withSave = true) {
   state.hero.x = state.map.spawn.x;
   state.hero.y = state.map.spawn.y;
   state.hero.invuln = 0.8;
-  state.cam.x = state.hero.x - VW / 2;
-  state.cam.y = state.hero.y - VH / 2;
+  state.cam.x = clampCam(state.hero.x - VW / 2, state.map.W * TS, VW);
+  state.cam.y = clampCam(state.hero.y - VH / 2, state.map.H * TS, VH);
   document.getElementById('btnPortal').classList.remove('hidden');
   AudioFX.setMusic('dungeon');
   showBanner(`FLOOR ${floor}`, state.map.biome.name);
@@ -3775,12 +3930,12 @@ function collidesRect(x, y, r) {
 
 function getAimAngle() {
   const h = state.hero;
-  if (input.mouseUsed && !state.touchForced && !state.isTouchDevice) {
+  if (input.mouseUsed && !state.touchForced && !state.isTouchDevice && !state.isPortrait) {
     const wx = state.cam.x + input.mx, wy = state.cam.y + input.my;
     return Math.atan2(wy - h.y, wx - h.x);
   }
-  // Smart auto-aim to nearest enemy (or training dummy in town) within 165px
-  let best = null, bestD = 165;
+  // Smart auto-aim to nearest enemy (or training dummy in town) within 185px
+  let best = null, bestD = 185;
   if (state.map?.type === 'catacomb') {
     for (const e of state.map.enemies) {
       if (e.hp <= 0) continue;
@@ -4180,8 +4335,10 @@ function update(dt) {
   if (state.mode === 'title') {
     const f = state.map;
     if (f) {
-      state.cam.x = clamp(f.fountain.x - VW / 2 + Math.sin(state.time * 0.22) * 18, 0, Math.max(0, f.W * TS - VW));
-      state.cam.y = clamp(f.fountain.y - VH / 2 + 12 + Math.cos(state.time * 0.16) * 8, 0, Math.max(0, f.H * TS - VH));
+      const swayX = Math.sin(state.time * 0.22) * (state.isPortrait ? 46 : 18);
+      const swayY = Math.cos(state.time * 0.16) * 8;
+      state.cam.x = clampCam(f.fountain.x - VW / 2 + swayX + (state.isPortrait ? 90 : 0), f.W * TS, VW);
+      state.cam.y = clampCam(f.fountain.y - VH / 2 + 12 + swayY, f.H * TS, VH);
       if (Math.random() < dt * 14 && state.entities.particles.length < 110) {
         state.entities.particles.push({
           x: f.gate.x + (Math.random() - 0.5) * 44, y: f.gate.y - Math.random() * 18,
@@ -4364,10 +4521,10 @@ function update(dt) {
   const tUse = document.getElementById('tUse');
   if (tUse) tUse.classList.toggle('ready', !!state.prompt);
 
-  // Smooth camera with subtle look-ahead + map clamping + shake
+  // Smooth camera with subtle look-ahead + map clamping (centers map cleanly when taller portrait screen exceeds map!)
   const lookX = Math.cos(h.aimAngle) * 14, lookY = Math.sin(h.aimAngle) * 8;
-  const targetX = clamp(h.x + lookX - VW / 2, 0, Math.max(0, state.map.W * TS - VW));
-  const targetY = clamp(h.y + lookY - VH / 2, 0, Math.max(0, state.map.H * TS - VH));
+  const targetX = clampCam(h.x + lookX - VW / 2, state.map.W * TS, VW);
+  const targetY = clampCam(h.y + lookY - VH / 2, state.map.H * TS, VH);
   state.cam.x = lerp(state.cam.x, targetX, Math.min(1, dt * 8.5));
   state.cam.y = lerp(state.cam.y, targetY, Math.min(1, dt * 8.5));
   if (state.cam.shake > 0) {
@@ -4894,11 +5051,57 @@ function render() {
   const cx = Math.round(state.cam.x + state.cam.sx);
   const cy = Math.round(state.cam.y + state.cam.sy);
 
-  ctx.fillStyle = m.type === 'town' ? '#172b1e' : m.biome.bg;
-  ctx.fillRect(0, 0, VW, VH);
+  if (m.type === 'town') {
+    // Seamless full-screen twilight starry sky above & misty deep forest below town on tall portrait phones!
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, VH);
+    bgGrad.addColorStop(0, '#060c1a');
+    bgGrad.addColorStop(0.28, '#0c1b30');
+    bgGrad.addColorStop(0.75, '#0f2233');
+    bgGrad.addColorStop(1, '#07111d');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, VW, VH);
+    if (cy < 0) {
+      for (let i = 0; i < 28; i++) {
+        const sx = (i * 53 + 17) % VW;
+        const sy = (i * 31 + 9) % Math.max(8, Math.ceil(-cy));
+        const tw = 0.35 + 0.55 * Math.abs(Math.sin(state.time * 1.6 + i * 1.9));
+        ctx.globalAlpha = tw;
+        ctx.fillStyle = i % 3 === 0 ? '#a8e4ff' : '#fff5d6';
+        ctx.fillRect(sx, sy, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+  } else {
+    ctx.fillStyle = m.biome.bg;
+    ctx.fillRect(0, 0, VW, VH);
+  }
 
-  // 1. Static baked tile layer
-  ctx.drawImage(m.baked, cx, cy, VW, VH, 0, 0, VW, VH);
+  // 1. Static baked tile layer (source rect safely clamped for tall portrait screens!)
+  const bsx = Math.max(0, cx), bsy = Math.max(0, cy);
+  const bex = Math.min(m.baked.width, cx + VW), bey = Math.min(m.baked.height, cy + VH);
+  if (bex > bsx && bey > bsy) {
+    ctx.drawImage(m.baked, bsx, bsy, bex - bsx, bey - bsy, bsx - cx, bsy - cy, bex - bsx, bey - bsy);
+  }
+  if (m.type === 'town' && cy + VH > m.baked.height) {
+    // Soft mossy/water fade blend at bottom edge when phone screen is taller than town map
+    const seamY = m.baked.height - cy;
+    const fg = ctx.createLinearGradient(0, seamY - 10, 0, Math.min(VH, seamY + 52));
+    fg.addColorStop(0, 'rgba(7, 17, 29, 0)');
+    fg.addColorStop(0.28, 'rgba(7, 17, 29, 0.72)');
+    fg.addColorStop(1, 'rgba(7, 17, 29, 0.96)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, seamY - 10, VW, Math.min(VH, seamY + 52) - (seamY - 10));
+  }
+  if (m.type === 'town' && cy < 0) {
+    // Soft starry sky horizon fade into top forest canopy!
+    const topY = -cy;
+    const tg = ctx.createLinearGradient(0, Math.max(0, topY - 40), 0, topY + 12);
+    tg.addColorStop(0, 'rgba(6, 12, 26, 0.95)');
+    tg.addColorStop(0.75, 'rgba(10, 22, 38, 0.65)');
+    tg.addColorStop(1, 'rgba(10, 22, 38, 0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(0, Math.max(0, topY - 40), VW, topY + 12 - Math.max(0, topY - 40));
+  }
 
   // 2. Animated floor details: Twilight river, campfire, gothic Blue Gate, traps & telegraphs
   if (m.type === 'town') {
@@ -5382,13 +5585,21 @@ function render() {
   // 10. Zone / Boss Banner
   if (state.banner.timer > 0 && state.mode !== 'title') {
     const a = Math.min(1, state.banner.timer * 1.8);
+    const by = state.isPortrait ? Math.round(VH * 0.24) : 56;
+    const bScale = (state.isPortrait && VW < 260) ? 1 : 2;
+    const bh = bScale === 2 ? 30 : 22;
     ctx.globalAlpha = a;
-    ctx.fillStyle = 'rgba(10, 12, 26, 0.76)';
-    ctx.fillRect(0, 56, VW, 30);
+    ctx.fillStyle = 'rgba(10, 12, 26, 0.78)';
+    ctx.fillRect(0, by, VW, bh);
     ctx.fillStyle = '#4cc9ff';
-    ctx.fillRect(0, 56, VW, 1); ctx.fillRect(0, 85, VW, 1);
-    drawPixText(ctx, state.banner.text, VW / 2, 61, '#fff', 2, 'center', '#0c1a38');
-    if (state.banner.sub) drawPixText(ctx, state.banner.sub, VW / 2, 76, '#a8d9ff', 1, 'center', '#0c1a38');
+    ctx.fillRect(0, by, VW, 1); ctx.fillRect(0, by + bh - 1, VW, 1);
+    drawPixText(ctx, state.banner.text, VW / 2, by + (bScale === 2 ? 5 : 4), '#fff', bScale, 'center', '#0c1a38');
+    if (state.banner.sub) {
+      const subTxt = (state.isPortrait && measurePixText(state.banner.sub, 1) > VW - 16)
+        ? state.banner.sub.split('·')[0].trim()
+        : state.banner.sub;
+      drawPixText(ctx, subTxt, VW / 2, by + (bScale === 2 ? 20 : 12), '#a8d9ff', 1, 'center', '#0c1a38');
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -5836,15 +6047,15 @@ function drawEnemy(e, cx, cy) {
 }
 
 function renderLighting(m, cx, cy) {
-  // Rich twilight-vs-fire painterly lighting for both Oakhaven & Catacombs!
-  lctx.clearRect(0, 0, 320, 180);
+  // Rich twilight-vs-fire painterly lighting scaled dynamically to LW x LH!
+  lctx.clearRect(0, 0, LW, LH);
   lctx.globalCompositeOperation = 'source-over';
   lctx.fillStyle = m.ambient;
-  lctx.fillRect(0, 0, 320, 180);
+  lctx.fillRect(0, 0, LW, LH);
   lctx.globalCompositeOperation = 'destination-out';
   const punch = (wx, wy, r) => {
     const lx = (wx - cx) * 0.5, ly = (wy - cy) * 0.5;
-    if (lx < -r || lx > 320 + r || ly < -r || ly > 180 + r) return;
+    if (lx < -r || lx > LW + r || ly < -r || ly > LH + r) return;
     lctx.drawImage(Atlas.glowPlayer, lx - r * 0.5, ly - r * 0.5, r, r);
   };
   if (state.hero && state.mode !== 'title') punch(state.hero.x, state.hero.y, 190);
@@ -5853,7 +6064,7 @@ function renderLighting(m, cx, cy) {
     punch(l.x, l.y, l.r * 1.48 + fl);
   }
   lctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(lightCanvas, 0, 0, 320, 180, 0, 0, VW, VH);
+  ctx.drawImage(lightCanvas, 0, 0, LW, LH, 0, 0, VW, VH);
 
   // Vivid additive color bloom around campfire, braziers, stained glass, crystals, Blue Gate & live spells!
   ctx.save();
@@ -5947,6 +6158,52 @@ function drawGlassOrb(cx, cy, r, ratio, colDark, colMid, colBright, label) {
 function renderHUD() {
   const h = state.hero, st = getHeroStats(h), c = CLASSES[h.classId];
 
+  if (state.isPortrait) {
+    // ---- Full-Screen Mobile Portrait Compact Top HUD (leaves center & bottom 100% open for gameplay + floating thumbs!) ----
+    ctx.save();
+    const cardRight = Math.min(Math.floor(VW * 0.49), 118);
+    ctx.fillStyle = 'rgba(12, 10, 22, 0.78)';
+    ctx.fillRect(24, 6, cardRight - 24, 38);
+    ctx.strokeStyle = '#9e7932'; ctx.lineWidth = 1;
+    ctx.strokeRect(24.5, 6.5, cardRight - 25, 37);
+    ctx.fillStyle = '#0e0b16'; ctx.beginPath(); ctx.arc(19, 23, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#c99b42'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(19, 23, 14.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.drawImage(Atlas.heroes[h.classId].r[0], 12, 15);
+    ctx.fillStyle = '#241a0d'; ctx.beginPath(); ctx.arc(29, 34, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffd24d'; ctx.lineWidth = 1; ctx.stroke();
+    drawPixText(ctx, `${h.level}`, 29, 32, '#ffe285', 1, 'center', 'shadow');
+    drawPixText(ctx, `${c.name}`, 37, 9, '#fff2cf', 1, 'left', 'shadow');
+    const bw = Math.max(52, cardRight - 41);
+    drawBar(37, 17, bw, 7, h.hp / st.maxHp, '#c9183e', '#ff6e8c', `${Math.ceil(h.hp)}/${st.maxHp}`);
+    drawBar(37, 26, bw, 6, h.mp / st.maxMp, '#185ed6', '#66d9ff', `${Math.floor(h.mp)}/${st.maxMp}`);
+    drawBar(37, 34, bw, 3, h.xp / h.xpNext, '#b87718', '#ffe066', '');
+    // Compact Gold & Score pill below hero card
+    const pillW = Math.min(VW - 56, 112);
+    ctx.fillStyle = 'rgba(12, 10, 22, 0.72)';
+    ctx.fillRect(6, 46, pillW, 11);
+    ctx.strokeStyle = '#73582a'; ctx.strokeRect(6.5, 46.5, pillW - 1, 10);
+    drawPixText(ctx, `${h.gold}G`, 11, 49, '#ffd257', 1, 'left', 'shadow');
+    drawPixText(ctx, `${state.run.score} PTS`, pillW + 1, 49, '#8ae8ff', 1, 'right', 'shadow');
+    ctx.restore();
+
+    renderCircularMinimap();
+
+    if (state.activeBoss && state.activeBoss.hp > 0) {
+      const b = state.activeBoss;
+      const p3 = b.phase >= 3, p2 = b.phase === 2;
+      const bw = VW - 16, bx = 8, by = 84;
+      ctx.fillStyle = 'rgba(12, 8, 18, 0.88)';
+      ctx.fillRect(bx - 3, by - 10, bw + 6, 22);
+      ctx.strokeStyle = p3 ? '#ffe066' : (p2 ? '#ff4f6a' : '#c99b42'); ctx.lineWidth = 1.2;
+      ctx.strokeRect(bx - 2.5, by - 9.5, bw + 5, 21);
+      const shortName = b.name.split(',')[0] + ` L${b.tier || 1}`;
+      const tag = p3 ? `${shortName} !` : (p2 ? `${shortName}*` : shortName);
+      drawPixText(ctx, tag, VW / 2, by - 8, p3 ? '#ffe066' : (p2 ? '#ff8ea1' : '#ffe285'), 1, 'center', 'shadow');
+      drawBar(bx, by, bw, 8, b.hp / b.maxHp, p3 ? '#b81038' : (p2 ? '#cc1f3d' : '#7a25a8'), p3 ? '#ff9944' : (p2 ? '#ff6b85' : '#db78ff'), `${Math.ceil(b.hp)}/${b.maxHp}`);
+    }
+    return;
+  }
+
   // ---- Top-Left Ornate Circular Hero Medallion & Quest Tracker ----
   ctx.save();
   ctx.fillStyle = 'rgba(14, 12, 22, 0.86)';
@@ -6017,7 +6274,10 @@ function renderHUD() {
 }
 
 function renderCircularMinimap() {
-  const cx = VW - 38, cy = 62, r = 24;
+  const port = state.isPortrait;
+  const r = port ? 16 : 24;
+  const cx = port ? VW - 22 : VW - 38;
+  const cy = port ? 46 : 62;
   ctx.save();
   ctx.fillStyle = '#0d0b14'; ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#c99b42'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r + 1.5, 0, Math.PI * 2); ctx.stroke();
@@ -6026,25 +6286,27 @@ function renderCircularMinimap() {
 
   if (state.map.type === 'town') {
     // Cozy miniature town map inside compass!
-    ctx.fillStyle = '#255e3c'; ctx.fillRect(cx - 24, cy - 24, 48, 48);
-    ctx.fillStyle = '#16456e'; ctx.fillRect(cx - 24, cy + 8, 48, 8);
-    ctx.fillStyle = '#857766'; ctx.beginPath(); ctx.arc(cx, cy - 1, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#4cc9ff'; ctx.fillRect(cx - 3, cy - 16, 6, 5);
-    ctx.fillStyle = '#ff9f1a'; ctx.fillRect(cx - 1, cy - 2, 3, 3);
+    const sz = r * 2;
+    ctx.fillStyle = '#255e3c'; ctx.fillRect(cx - r, cy - r, sz, sz);
+    ctx.fillStyle = '#16456e'; ctx.fillRect(cx - r, cy + Math.round(r * 0.33), sz, Math.round(r * 0.35));
+    ctx.fillStyle = '#857766'; ctx.beginPath(); ctx.arc(cx, cy - 1, Math.round(r * 0.38), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4cc9ff'; ctx.fillRect(cx - 2, cy - Math.round(r * 0.68), 5, 4);
+    ctx.fillStyle = '#ff9f1a'; ctx.fillRect(cx - 1, cy - 2, 2, 2);
     // Player dot
-    const px = cx + (state.hero.x / (state.map.W * TS) - 0.5) * 44;
-    const py = cy + (state.hero.y / (state.map.H * TS) - 0.5) * 44;
-    ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(px - 1), Math.round(py - 1), 3, 3);
+    const px = cx + (state.hero.x / (state.map.W * TS) - 0.5) * (sz - 4);
+    const py = cy + (state.hero.y / (state.map.H * TS) - 0.5) * (sz - 4);
+    ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(px - 1), Math.round(py - 1), 2, 2);
   } else {
-    const m = state.map, cs = 8, ox = cx - 20, oy = cy - 20;
+    const m = state.map, cs = port ? 5.5 : 8, ox = cx - Math.round(cs * 2.5), oy = cy - Math.round(cs * 2.5);
+    const sq = port ? 4 : 6;
     ctx.fillStyle = '#53648a';
     for (const rm of m.rooms) {
       if (!rm.discovered) continue;
       for (const ek of rm.edges) {
         const o = m.rooms.find(x => x.id === ek);
         if (!o || !o.discovered) continue;
-        ctx.fillRect(ox + Math.min(rm.cx, o.cx) * cs + 3, oy + Math.min(rm.cy, o.cy) * cs + 3,
-          rm.cx === o.cx ? 2 : cs, rm.cy === o.cy ? 2 : cs);
+        ctx.fillRect(ox + Math.min(rm.cx, o.cx) * cs + sq / 2, oy + Math.min(rm.cy, o.cy) * cs + sq / 2,
+          rm.cx === o.cx ? 1.5 : cs, rm.cy === o.cy ? 1.5 : cs);
       }
     }
     const hr = m.rooms.find(rm => state.hero.x >= rm.px && state.hero.x <= rm.px + rm.pw && state.hero.y >= rm.py && state.hero.y <= rm.py + rm.ph);
@@ -6058,18 +6320,21 @@ function renderCircularMinimap() {
       else if (rm.type === 'shrine') col = '#b38cff';
       else if (rm.cleared) col = '#3d8c66';
       ctx.globalAlpha = rm.discovered ? 1 : 0.48;
-      ctx.fillStyle = col; ctx.fillRect(rx, ry, 6, 6);
+      ctx.fillStyle = col; ctx.fillRect(rx, ry, sq, sq);
       if (hr && hr.id === rm.id && Math.floor(state.time * 4) % 2 === 0) {
-        ctx.fillStyle = '#fff'; ctx.fillRect(rx + 2, ry + 2, 2, 2);
+        ctx.fillStyle = '#fff'; ctx.fillRect(rx + 1, ry + 1, 2, 2);
       }
     }
     ctx.globalAlpha = 1;
   }
   ctx.restore();
   // Zone plaque below circular compass
-  const zt = state.map.type === 'town' ? 'CINDERMERE' : `FLOOR ${state.run.currentFloor}`;
-  ctx.fillStyle = 'rgba(13, 10, 18, 0.90)'; ctx.fillRect(cx - 28, cy + r + 1, 56, 10);
-  ctx.strokeStyle = '#9e7932'; ctx.strokeRect(cx - 27.5, cy + r + 1.5, 55, 9);
+  const zt = port
+    ? (state.map.type === 'town' ? 'TOWN' : `F${state.run.currentFloor}`)
+    : (state.map.type === 'town' ? 'CINDERMERE' : `FLOOR ${state.run.currentFloor}`);
+  const pw = port ? 34 : 56;
+  ctx.fillStyle = 'rgba(13, 10, 18, 0.90)'; ctx.fillRect(cx - pw / 2, cy + r + 1, pw, 10);
+  ctx.strokeStyle = '#9e7932'; ctx.strokeRect(cx - pw / 2 + 0.5, cy + r + 1.5, pw - 1, 9);
   drawPixText(ctx, zt, cx, cy + r + 3, '#ffe285', 1, 'center', 'shadow');
 }
 
@@ -6657,9 +6922,11 @@ function returnToTitle() {
 }
 
 function updateTouchVisibility() {
-  const show = state.mode === 'playing' && (state.isTouchDevice || state.touchForced);
+  const show = state.mode === 'playing' && (
+    state.isPortrait ? !state.portraitDeckHidden : (state.isTouchDevice || state.touchForced)
+  );
   document.getElementById('touchControls').classList.toggle('hidden', !show);
-  document.getElementById('btnTouchToggle').classList.toggle('active', state.touchForced);
+  document.getElementById('btnTouchToggle').classList.toggle('active', state.isPortrait ? !state.portraitDeckHidden : state.touchForced);
 }
 
 /* =========================================================================
@@ -6729,18 +6996,21 @@ function setupInputs() {
 
   // Touch Virtual Joystick
   const joyZone = document.getElementById('joyZone');
+  const joyHome = document.getElementById('joyHome');
   const joyBase = document.getElementById('joyBase');
   const joyKnob = document.getElementById('joyKnob');
   let joyId = null, joyOx = 0, joyOy = 0;
   const maxR = 40;
 
   joyZone.addEventListener('pointerdown', e => {
+    e.preventDefault();
     AudioFX.ensure();
     if (joyId !== null) return;
     joyId = e.pointerId; joyZone.setPointerCapture(joyId);
     joyOx = e.clientX; joyOy = e.clientY;
     joyBase.style.left = joyOx + 'px'; joyBase.style.top = joyOy + 'px';
     joyBase.classList.remove('hidden');
+    if (joyHome) joyHome.style.opacity = '0.25';
     joyKnob.style.transform = 'translate(-50%,-50%)';
     input.joyX = 0; input.joyY = 0;
   });
@@ -6758,6 +7028,7 @@ function setupInputs() {
     if (e.pointerId !== joyId) return;
     joyId = null; input.joyX = 0; input.joyY = 0;
     joyBase.classList.add('hidden');
+    if (joyHome) joyHome.style.opacity = '1';
   };
   joyZone.addEventListener('pointerup', endJoy);
   joyZone.addEventListener('pointercancel', endJoy);
@@ -6780,6 +7051,27 @@ function setupInputs() {
   // DOM Buttons
   document.getElementById('btnStartNew').addEventListener('click', () => startNewRun(state.selectedClass));
   document.getElementById('btnContinueRun').addEventListener('click', () => continueSavedRun());
+  const toggleFullscreen = () => {
+    const el = document.documentElement;
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      } else {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          const p = req.call(el);
+          if (p && p.catch) p.catch(() => toast('Add to Home Screen for full screen on iOS'));
+        } else {
+          toast('Add to Home Screen for full screen');
+        }
+      }
+    } catch (_) { toast('Fullscreen unavailable on this browser'); }
+    setTimeout(fitCanvas, 150);
+  };
+  document.getElementById('btnFullscreen').addEventListener('click', () => { AudioFX.ensure(); toggleFullscreen(); });
+  document.getElementById('btnStartFull').addEventListener('click', () => { AudioFX.ensure(); toggleFullscreen(); });
+  document.addEventListener('fullscreenchange', () => setTimeout(fitCanvas, 100));
+  document.addEventListener('webkitfullscreenchange', () => setTimeout(fitCanvas, 100));
   document.getElementById('btnStartMute').addEventListener('click', () => { AudioFX.ensure(); AudioFX.setMuted(!AudioFX.isMuted()); syncMuteButtons(); });
   document.getElementById('btnMute').addEventListener('click', () => { AudioFX.ensure(); AudioFX.setMuted(!AudioFX.isMuted()); syncMuteButtons(); });
   document.getElementById('btnPauseMute').addEventListener('click', () => { AudioFX.ensure(); AudioFX.setMuted(!AudioFX.isMuted()); syncMuteButtons(); });
@@ -6791,8 +7083,10 @@ function setupInputs() {
     }
   });
   document.getElementById('btnTouchToggle').addEventListener('click', () => {
-    state.touchForced = !state.touchForced;
+    if (state.isPortrait) state.portraitDeckHidden = !state.portraitDeckHidden;
+    else state.touchForced = !state.touchForced;
     updateTouchVisibility();
+    fitCanvas();
   });
   document.getElementById('btnPause').addEventListener('click', () => openPause());
   document.getElementById('btnCloseInv').addEventListener('click', () => closeAllModals());
@@ -6813,11 +7107,42 @@ function setupInputs() {
    ========================================================================= */
 function fitCanvas() {
   const vw = window.innerWidth, vh = window.innerHeight;
-  const aspect = VW / VH;
-  let w = vw, h = vw / aspect;
-  if (h > vh) { h = vh; w = vh * aspect; }
-  canvas.style.width = `${Math.floor(w)}px`;
-  canvas.style.height = `${Math.floor(h)}px`;
+  const isPortrait = vh > vw * 1.08;
+  state.isPortrait = isPortrait;
+  document.body.classList.toggle('portrait', isPortrait);
+  let targetVW, targetVH, styleW, styleH;
+  if (isPortrait) {
+    // True 100% edge-to-edge full-screen portrait pixel viewport!
+    targetVW = clamp(Math.round(vw * 0.60), 224, 288);
+    targetVH = Math.round(targetVW * (vh / Math.max(1, vw)));
+    styleW = vw;
+    styleH = vh;
+  } else {
+    targetVW = 640;
+    targetVH = 360;
+    const aspect = 640 / 360;
+    styleW = vw; styleH = vw / aspect;
+    if (styleH > vh) { styleH = vh; styleW = vh * aspect; }
+  }
+  if (VW !== targetVW || VH !== targetVH || canvas.width !== targetVW || canvas.height !== targetVH) {
+    VW = targetVW;
+    VH = targetVH;
+    canvas.width = VW;
+    canvas.height = VH;
+    ctx.imageSmoothingEnabled = false;
+    LW = Math.ceil(VW * 0.5);
+    LH = Math.ceil(VH * 0.5);
+    lightCanvas.width = LW;
+    lightCanvas.height = LH;
+    lctx.imageSmoothingEnabled = false;
+  }
+  canvas.style.width = `${Math.floor(styleW)}px`;
+  canvas.style.height = `${Math.floor(styleH)}px`;
+  if (state.map && state.hero && state.mode === 'playing') {
+    state.cam.x = clampCam(state.hero.x - VW / 2, state.map.W * TS, VW);
+    state.cam.y = clampCam(state.hero.y - VH / 2, state.map.H * TS, VH);
+  }
+  updateTouchVisibility();
 }
 
 let lastTs = 0, touchHudTick = 0;
@@ -6846,6 +7171,7 @@ buildStartUI();
 setupInputs();
 fitCanvas();
 window.addEventListener('resize', fitCanvas);
+window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
 requestAnimationFrame(loop);
 })();
 </script>
