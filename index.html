@@ -3023,7 +3023,8 @@ const state = {
 const keys = new Set();
 const input = {
   mx: VW / 2, my: VH / 2, mouseDown: false, rightDown: false, mouseUsed: false,
-  joyX: 0, joyY: 0, touchAtk: false, touchSkill: false
+  joyX: 0, joyY: 0, touchAtk: false, touchSkill: false,
+  atkBuffer: 0, skillBuffer: 0
 };
 
 /* =========================================================================
@@ -3863,9 +3864,15 @@ function update(dt) {
     } else h.anim = 0;
   }
 
-  // Held attack / skill
-  if (input.mouseDown || input.touchAtk || keys.has('KeyJ') || keys.has('Space')) performAttack();
-  if (input.rightDown || input.touchSkill || keys.has('KeyK') || keys.has('KeyQ')) performSkill();
+  // Held OR buffered instant-tap attack / skill (never drop quick clicks/taps!)
+  if (input.atkBuffer > 0) input.atkBuffer -= dt;
+  if (input.skillBuffer > 0) input.skillBuffer -= dt;
+  if (input.mouseDown || input.touchAtk || keys.has('KeyJ') || keys.has('Space') || input.atkBuffer > 0) {
+    if (h.atkCd <= 0) { performAttack(); input.atkBuffer = 0; }
+  }
+  if (input.rightDown || input.touchSkill || keys.has('KeyK') || keys.has('KeyQ') || input.skillBuffer > 0) {
+    if (h.skillCd <= 0) { performSkill(); input.skillBuffer = 0; }
+  }
 
   // Town special interactions: Fountain healing & Training Dummy wobble
   if (state.map.type === 'town') {
@@ -5980,7 +5987,9 @@ function setupInputs() {
       return;
     }
     if (state.mode !== 'playing') return;
-    if (e.code === 'KeyE' || e.code === 'KeyF') triggerInteract();
+    if (e.code === 'Space' || e.code === 'KeyJ') { input.atkBuffer = 0.16; performAttack(); }
+    else if (e.code === 'KeyQ' || e.code === 'KeyK') { input.skillBuffer = 0.16; performSkill(); }
+    else if (e.code === 'KeyE' || e.code === 'KeyF') triggerInteract();
     else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyL') {
       let mx = 0, my = 0;
       if (keys.has('KeyW') || keys.has('ArrowUp')) my -= 1;
@@ -6008,10 +6017,10 @@ function setupInputs() {
   };
   canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') updateMousePos(e); });
   canvas.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || state.mode !== 'playing') return;
+    if (state.mode !== 'playing') return;
     AudioFX.ensure(); updateMousePos(e);
-    if (e.button === 2) input.rightDown = true;
-    else if (e.button === 0) input.mouseDown = true;
+    if (e.button === 2) { input.rightDown = true; input.skillBuffer = 0.16; performSkill(); }
+    else if (e.button === 0 || e.pointerType === 'touch') { input.mouseDown = true; input.atkBuffer = 0.16; performAttack(); }
   });
   window.addEventListener('pointerup', e => {
     if (e.button === 2) input.rightDown = false;
@@ -6062,8 +6071,8 @@ function setupInputs() {
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
   };
-  bindHold('tAtk',   () => { input.touchAtk = true; },   () => { input.touchAtk = false; });
-  bindHold('tSkill', () => { input.touchSkill = true; }, () => { input.touchSkill = false; });
+  bindHold('tAtk',   () => { input.touchAtk = true; input.atkBuffer = 0.16; performAttack(); }, () => { input.touchAtk = false; });
+  bindHold('tSkill', () => { input.touchSkill = true; input.skillBuffer = 0.16; performSkill(); }, () => { input.touchSkill = false; });
   bindHold('tDash',  () => performDash(input.joyX, input.joyY));
   bindHold('tUse',   () => triggerInteract());
   bindHold('tHp',    () => useConsumable('hpPot'));
