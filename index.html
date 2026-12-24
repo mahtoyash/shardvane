@@ -62,12 +62,21 @@
     background: linear-gradient(180deg, rgba(10, 12, 26, 0.42) 0%, rgba(8, 8, 18, 0.76) 55%, rgba(7, 6, 14, 0.90) 100%);
     backdrop-filter: none;
   }
+  .overlay.death-bg {
+    background: radial-gradient(circle at 50% 38%, rgba(92, 12, 28, 0.72) 0%, rgba(28, 6, 16, 0.90) 52%, rgba(6, 3, 8, 0.96) 100%);
+    backdrop-filter: blur(2px);
+  }
+  .overlay.victory-bg {
+    background: radial-gradient(circle at 50% 38%, rgba(92, 68, 14, 0.65) 0%, rgba(24, 18, 42, 0.88) 55%, rgba(6, 6, 14, 0.95) 100%);
+    backdrop-filter: blur(2px);
+  }
   .hidden { display: none !important; }
 
   .panel {
-    background: linear-gradient(180deg, #211c36 0%, #151123 100%);
-    border: 2px solid var(--border);
-    box-shadow: inset 0 0 0 2px #100d1d, inset 0 2px 0 rgba(255,255,255,0.08), 0 8px 0 rgba(0,0,0,0.45), 0 18px 48px rgba(0,0,0,0.75);
+    background: linear-gradient(180deg, #211c36 0%, #130f21 100%);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px #0e0b19, inset 0 3px 0 rgba(255,255,255,0.09), 0 0 0 3px #0a0712, 0 10px 0 rgba(0,0,0,0.58), 0 20px 52px rgba(0,0,0,0.82);
     padding: 16px 18px;
     max-width: 96vw;
     max-height: 92dvh;
@@ -75,40 +84,54 @@
     scrollbar-width: thin;
     scrollbar-color: #4f597d #120f1f;
   }
+  .panel.death-panel {
+    background: linear-gradient(180deg, #24101a 0%, #11070d 100%);
+    border-color: #b83a54;
+    box-shadow: inset 0 0 0 2px #0a0307, inset 0 3px 0 rgba(255,120,140,0.16), 0 0 0 3px #080206, 0 0 38px rgba(255,56,92,0.34), 0 10px 0 rgba(0,0,0,0.72);
+  }
+  .panel.victory-panel {
+    background: linear-gradient(180deg, #292014 0%, #130e1c 100%);
+    border-color: #f0bc4a;
+    box-shadow: inset 0 0 0 2px #0c0812, inset 0 3px 0 rgba(255,230,130,0.22), 0 0 0 3px #08060e, 0 0 42px rgba(255,204,70,0.32), 0 10px 0 rgba(0,0,0,0.72);
+  }
   .btn {
-    appearance: none; border: 2px solid var(--border);
-    background: linear-gradient(180deg, #32395a 0%, #22263f 100%);
+    appearance: none; border: 3px solid var(--border); border-radius: 0;
+    background: linear-gradient(180deg, #343c61 0%, #20243d 100%);
     color: var(--text);
-    font: inherit; font-weight: 700; font-size: 13px; letter-spacing: 0.6px;
-    padding: 9px 14px; cursor: pointer; text-transform: uppercase;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), 0 3px 0 #0c0a16;
+    font: inherit; font-weight: 900; font-size: 12px; letter-spacing: 1.5px;
+    padding: 10px 16px; cursor: pointer; text-transform: uppercase;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.20), inset 0 -2px 0 rgba(0,0,0,0.38), 0 0 0 2px #090612, 0 4px 0 #090612;
+    text-shadow: 2px 2px 0 #090612;
     transition: transform 0.06s, filter 0.08s, border-color 0.08s;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
-  .btn:hover:not(:disabled) { filter: brightness(1.14); border-color: var(--border-hi); }
-  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 1px 0 #0c0a16; }
+  .btn:hover:not(:disabled) { filter: brightness(1.16); border-color: var(--border-hi); }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 2px #090612, 0 1px 0 #090612; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-azure {
     background: linear-gradient(180deg, #2d8ef0 0%, #1756a8 100%);
     border-color: #79d4ff;
-    text-shadow: 0 2px 0 #0d2b57;
+    text-shadow: 2px 2px 0 #091d3d;
   }
   .btn-gold {
     background: linear-gradient(180deg, #e8a728 0%, #a86414 100%);
     border-color: #ffe08a; color: #fff8e2;
-    text-shadow: 0 2px 0 #4d2904;
+    text-shadow: 2px 2px 0 #3d2002;
   }
   .btn-emerald {
     background: linear-gradient(180deg, #2fb869 0%, #197843 100%);
     border-color: #82f5ad;
-    text-shadow: 0 2px 0 #0b361e;
+    text-shadow: 2px 2px 0 #082916;
   }
   .btn-crimson {
     background: linear-gradient(180deg, #cf3653 0%, #871c32 100%);
     border-color: #ff8ea1;
-    text-shadow: 0 2px 0 #3f0a16;
+    text-shadow: 2px 2px 0 #320610;
   }
-  .btn-sm { padding: 6px 10px; font-size: 11px; }
+  .btn-sm { padding: 6px 10px; font-size: 10.5px; letter-spacing: 1.2px; }
+  .pix-heading { display: block; margin: 0 auto; max-width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .pix-heading-left { display: block; margin: 0; max-width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .pix-btn-canvas { display: block; max-width: 100%; height: auto; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
 
   /* Start screen */
   .start-wrap {
@@ -260,11 +283,14 @@
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 12px 0;
   }
   .summary-cell {
-    background: #100d1d; border: 1px solid #343c5e; padding: 7px 10px;
-    display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+    background: #100d1d; border: 2px solid #343c5e; padding: 7px 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase;
+    box-shadow: inset 0 2px 0 rgba(0,0,0,0.45);
   }
   .summary-cell span:first-child { color: var(--muted); }
-  .summary-cell span:last-child { font-weight: 800; color: #fff; }
+  .summary-cell span:last-child { font-weight: 900; color: #fff; text-shadow: 1px 1px 0 #08050f; }
+  .death-panel .summary-cell { background: #160910; border-color: #5c2434; }
 
   /* Floating Top-Right Utility Controls (compact, unobtrusive) */
   #hudBtns {
@@ -395,9 +421,9 @@
 <!-- START / CHARACTER SELECT SCREEN -->
 <div id="startOverlay" class="overlay start-bg">
   <div class="start-wrap">
-    <div class="title-badge">Mournekeep Chronicles</div>
-    <h1 class="game-title">SHARDVANE</h1>
-    <div class="subtitle">Cross the Riftveil · Vaults of Mournekeep</div>
+    <div class="title-badge"><canvas id="startBadgeCanvas" class="pix-heading" aria-label="Mournekeep Chronicles"></canvas></div>
+    <h1 class="game-title" style="margin:0;"><canvas id="titleLogoCanvas" class="pix-heading" aria-label="SHARDVANE"></canvas></h1>
+    <div class="subtitle"><canvas id="startSubCanvas" class="pix-heading" aria-label="Cross the Riftveil · Vaults of Mournekeep"></canvas></div>
 
     <div id="saveBanner" class="save-pill hidden">
       <span id="saveBannerText"></span>
@@ -429,7 +455,7 @@
 <div id="invOverlay" class="overlay hidden">
   <div class="panel modal-wide">
     <div class="modal-head">
-      <div class="modal-title">Hero Pack &amp; Gear</div>
+      <div class="modal-title"><canvas id="invTitleCanvas" class="pix-heading-left" aria-label="Hero Pack &amp; Gear"></canvas></div>
       <div style="display:flex;align-items:center;gap:8px;">
         <span class="gold-tag" id="invGold">0g</span>
         <button class="btn btn-sm" id="btnCloseInv">Close [Esc]</button>
@@ -469,7 +495,7 @@
   <div class="panel modal-wide">
     <div class="modal-head">
       <div>
-        <div class="modal-title" id="shopTitle">Shop</div>
+        <div class="modal-title" id="shopTitle"><canvas id="shopTitleCanvas" class="pix-heading-left" aria-label="Shop"></canvas></div>
         <div id="shopQuote" style="font-size:11px;color:var(--muted);margin-top:2px;"></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
@@ -486,7 +512,7 @@
 <div id="shrineOverlay" class="overlay hidden">
   <div class="panel modal-mid">
     <div class="modal-head">
-      <div class="modal-title" style="color:var(--azure);">Ancient Shrine</div>
+      <div class="modal-title" style="color:var(--azure);"><canvas id="shrineTitleCanvas" class="pix-heading-left" aria-label="Ancient Shrine"></canvas></div>
       <button class="btn btn-sm" id="btnCloseShrine">Step Back</button>
     </div>
     <p style="font-size:12px;color:#cdd7f2;margin:0 0 12px;line-height:1.45;">
@@ -500,7 +526,7 @@
 <div id="pauseOverlay" class="overlay hidden">
   <div class="panel modal-mid" style="text-align:center;">
     <div class="modal-head">
-      <div class="modal-title">Paused</div>
+      <div class="modal-title"><canvas id="pauseTitleCanvas" class="pix-heading-left" aria-label="Paused"></canvas></div>
       <span id="pauseFloorTag" class="save-pill"></span>
     </div>
     <div class="summary-grid" id="pauseStats"></div>
@@ -517,13 +543,14 @@
 </div>
 
 <!-- GAME OVER / VICTORY MODAL -->
-<div id="endOverlay" class="overlay hidden">
-  <div class="panel modal-mid" style="text-align:center;">
-    <div id="endBanner" class="title-badge" style="margin-bottom:8px;">Run Ended</div>
-    <h2 id="endTitle" style="margin:0;font-size:30px;letter-spacing:3px;font-weight:900;">FALLEN</h2>
-    <p id="endSubtitle" style="font-size:12px;color:#b8c4e0;margin:6px 0 10px;"></p>
+<div id="endOverlay" class="overlay death-bg hidden">
+  <div id="endPanel" class="panel modal-mid death-panel" style="text-align:center;">
+    <canvas id="endEmblemCanvas" class="pix-heading" width="56" height="44" style="margin-bottom:6px;"></canvas>
+    <div id="endBanner" class="title-badge" style="margin-bottom:8px;padding:5px 12px;"><canvas id="endBannerCanvas" class="pix-heading" aria-label="Soul Claimed"></canvas></div>
+    <h2 id="endTitle" style="margin:2px 0 8px;"><canvas id="endTitleCanvas" class="pix-heading" aria-label="SHATTERED"></canvas></h2>
+    <p id="endSubtitle" style="font-size:11px;letter-spacing:0.8px;color:#d6b8c4;margin:4px 0 12px;line-height:1.5;text-transform:uppercase;"></p>
     <div class="summary-grid" id="endStats"></div>
-    <div id="endActions" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;"></div>
+    <div id="endActions" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px;"></div>
   </div>
 </div>
 
@@ -985,6 +1012,121 @@ function drawPixText(ctx, str, x, y, color = '#fff', scale = 1, align = 'left', 
     drawPass(outline, 0, -1); drawPass(outline, 0, 1);
   }
   drawPass(color, 0, 0);
+}
+
+// Render chunky 3D-extruded gradient pixel-art bitmap headings & button labels onto <canvas> (100% offline!)
+function renderPixBanner(cv, text, opts = {}) {
+  if (!cv) return;
+  const str = String(text).toUpperCase();
+  const scale = opts.scale || 4;
+  const pad = opts.pad !== undefined ? opts.pad : Math.max(2, Math.ceil(scale * 0.75));
+  const depth = opts.depth !== undefined ? opts.depth : Math.max(1, Math.round(scale * 0.65));
+  const tw = measurePixText(str, scale);
+  const th = 5 * scale;
+  cv.width = Math.max(1, tw + pad * 2);
+  cv.height = Math.max(1, th + pad * 2 + depth);
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, cv.width, cv.height);
+
+  const drawGlyphs = (ox, oy, fill) => {
+    g.fillStyle = fill;
+    for (let i = 0; i < str.length; i++) {
+      const gl = FONT4[str[i]] || FONT4[' '];
+      const gx = pad + i * 5 * scale + ox;
+      for (let r = 0; r < 5; r++) {
+        const bits = gl[r];
+        if (!bits) continue;
+        for (let c = 0; c < 4; c++) {
+          if (bits & (8 >> c)) g.fillRect(gx + c * scale, pad + r * scale + oy, scale, scale);
+        }
+      }
+    }
+  };
+
+  // Hard pixel outline + stepped 3D extrusion shadow (skip heavy 4-way outline on crisp small UI buttons!)
+  const outCol = opts.outline || '#09040e';
+  const sideCol = opts.shadow || '#240814';
+  const opx = Math.max(1, Math.round(scale * 0.35));
+  if (opts.cleanShadow) {
+    drawGlyphs(1, 1, outCol);
+    drawGlyphs(0, 1, outCol);
+  } else {
+    for (let d = depth; d >= 1; d--) {
+      drawGlyphs(0, d, d === depth ? outCol : sideCol);
+      drawGlyphs(-opx, d, outCol);
+      drawGlyphs(opx, d, outCol);
+    }
+    drawGlyphs(-opx, 0, outCol); drawGlyphs(opx, 0, outCol);
+    drawGlyphs(0, -opx, outCol); drawGlyphs(0, opx, outCol);
+  }
+  // 3-stop crisp vertical pixel gradient fill across glyphs
+  const [cTop, cMid, cBot] = opts.colors || ['#ffffff', '#ffd6e0', '#ff476e'];
+  for (let i = 0; i < str.length; i++) {
+    const gl = FONT4[str[i]] || FONT4[' '];
+    const gx = pad + i * 5 * scale;
+    for (let r = 0; r < 5; r++) {
+      const bits = gl[r];
+      if (!bits) continue;
+      g.fillStyle = r < 1 ? cTop : (r < 3 ? cMid : cBot);
+      for (let c = 0; c < 4; c++) {
+        if (bits & (8 >> c)) g.fillRect(gx + c * scale, pad + r * scale, scale, scale);
+      }
+    }
+  }
+}
+
+function mkPixBtn(label, cls, onClick, scale = 2, colors = ['#ffffff', '#f2f7ff', '#c2d4f5']) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + (cls || '');
+  b.setAttribute('aria-label', label);
+  const cv = document.createElement('canvas');
+  cv.className = 'pix-btn-canvas';
+  renderPixBanner(cv, label, { scale, pad: 1, depth: 1, colors, outline: '#090612', shadow: '#090612', cleanShadow: scale <= 2 });
+  b.appendChild(cv);
+  b.addEventListener('click', () => { AudioFX.ensure(); AudioFX.sfx.ui(); onClick(); });
+  return b;
+}
+
+function drawEndEmblem(cv, victory) {
+  if (!cv) return;
+  const rows = victory ? [
+    '..Y..Y..Y..',
+    '.YY.YYY.YY.',
+    '.YYYYYYYYY.',
+    '.YCYCYCYCY.',
+    '.YYYYYYYYY.',
+    '.GGGGGGGGG.',
+    '..ggggggg..',
+    '...........'
+  ] : [
+    '..WWWWWWW..',
+    '.WWWWWWWWW.',
+    '.WkkWWkkWW.',
+    '.WkrWWkrWW.',
+    '.WWWWWWWWW.',
+    '..WWRkRWW..',
+    '...W.W.W...',
+    '.rr.r.r.rr.'
+  ];
+  const pal = victory
+    ? { Y: '#ffe873', G: '#d99928', g: '#8c5a10', C: '#63f0ff' }
+    : { W: '#f2e8eb', k: '#14050a', r: '#ff3b5f', R: '#8a1228' };
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, cv.width, cv.height);
+  const sc = 4, ox = Math.floor((cv.width - rows[0].length * sc) / 2), oy = 4;
+  // Dark outline pass
+  g.fillStyle = '#090307';
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+    if (rows[y][x] === '.') continue;
+    g.fillRect(ox + x * sc - 2, oy + y * sc, sc + 4, sc);
+    g.fillRect(ox + x * sc, oy + y * sc - 2, sc, sc + 4);
+  }
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+    const col = pal[rows[y][x]];
+    if (col) { g.fillStyle = col; g.fillRect(ox + x * sc, oy + y * sc, sc, sc); }
+  }
 }
 
 function makeCanvas(w, h) {
@@ -2951,18 +3093,50 @@ function buildCatacomb(floor, seed) {
       lights.push({ x: tx * TS + 8, y: ty * TS - 2, r: 80, color: biomeIdx === 2 ? 'blue' : 'warm', flicker: true });
       props.push({ kind: 'sconce', x: tx * TS + 8, y: ty * TS - 2, color: biome.torch });
     }
-    // Glowing crystal clusters & bioluminescent mushrooms for rich room color!
+    // Swaying gothic wall banners & dangling dungeon chains along north room walls (flank entry portal in start room!)
+    if (r.w >= 10) {
+      const bSpots = r.type === 'boss'
+        ? [r.x + 3, r.x + Math.floor(r.w / 2) - 1, r.x + Math.floor(r.w / 2) + 1, r.x + r.w - 4]
+        : (r.type === 'start' ? [r.x + 1, r.x + r.w - 2] : [r.x + Math.floor(r.w / 2)]);
+      for (const bx of bSpots) {
+        props.push({ kind: 'bannerWall', x: bx * TS + 8, y: r.y * TS - 2, color: biome.carpet, trim: biome.carpetTrim });
+      }
+    }
+    if (r.type === 'boss' || r.type === 'combat' || r.type === 'trap') {
+      props.push({ kind: 'ironChain', x: (r.x + 1) * TS + 4, y: r.y * TS + 4 });
+      props.push({ kind: 'ironChain', x: (r.x + r.w - 1) * TS - 4, y: r.y * TS + 4 });
+    }
+    // Glowing crystal clusters, biome blossoms/mushrooms, skull piles & fossil ribs!
     if (r.type !== 'start') {
       const cSpots = [[r.x + 1, r.y + r.h - 2], [r.x + r.w - 2, r.y + r.h - 2]];
       for (const [cxp, cyp] of cSpots) {
         if (solid[cyp]?.[cxp] === 0) {
           props.push({ kind: biome.crystal, x: cxp * TS + 8, y: cyp * TS + 9 });
-          lights.push({ x: cxp * TS + 8, y: cyp * TS + 6, r: 46, color: biome.cLight, flicker: true });
+          lights.push({ x: cxp * TS + 8, y: cyp * TS + 6, r: 48, color: biome.cLight, flicker: true });
         }
       }
-      if (biomeIdx === 0 && solid[r.y + 1]?.[r.x + 1] === 0) {
-        props.push({ kind: 'mushrooms', x: (r.x + 1) * TS + 8, y: (r.y + 1) * TS + 8 });
+      if (solid[r.y + 1]?.[r.x + 1] === 0) {
+        props.push({ kind: biomeIdx === 0 ? 'mushrooms' : (biomeIdx === 1 ? 'skullPile' : 'frostBloom'), x: (r.x + 1) * TS + 8, y: (r.y + 1) * TS + 8 });
       }
+      if (solid[r.y + 1]?.[r.x + r.w - 2] === 0) {
+        props.push({ kind: biomeIdx === 0 ? 'caveBloom' : (biomeIdx === 1 ? 'emberVent' : 'skullPile'), x: (r.x + r.w - 2) * TS + 8, y: (r.y + 1) * TS + 8 });
+      }
+      if (r.type === 'boss' || (r.type === 'combat' && rng() < 0.55)) {
+        props.push({ kind: 'boneRibs', x: (r.x + 2.5) * TS, y: (r.y + r.h - 2.5) * TS });
+        props.push({ kind: 'skullPile', x: (r.x + r.w - 2.5) * TS, y: (r.y + 3) * TS });
+      }
+    }
+    // Blazing pedestal braziers & gothic sentinel statues framing Boss, Treasure & Shrine rooms!
+    if (r.type === 'boss' || r.type === 'treasure' || r.type === 'shrine') {
+      const bzOff = r.type === 'boss'
+        ? [[2.5, 3.2], [r.w - 2.5, 3.2], [2.5, r.h - 2.8], [r.w - 2.5, r.h - 2.8]]
+        : [[2.5, 2.2], [r.w - 2.5, 2.2]];
+      for (const [ox, oy] of bzOff) {
+        props.push({ kind: 'brazier', x: (r.x + ox) * TS, y: (r.y + oy) * TS });
+        lights.push({ x: (r.x + ox) * TS, y: (r.y + oy) * TS - 6, r: 70, color: biomeIdx === 2 ? 'blue' : 'warm', flicker: true });
+      }
+      props.push({ kind: 'statue', x: (r.x + 1.2) * TS, y: (r.y + 0.8) * TS });
+      props.push({ kind: 'statue', x: (r.x + r.w - 1.2) * TS, y: (r.y + 0.8) * TS });
     }
 
     if (r.type === 'start') {
@@ -3032,19 +3206,25 @@ function buildCatacomb(floor, seed) {
         chests.push({ x: (r.x + 1.5) * TS, y: (r.y + r.h - 1.5) * TS, opened: false, bonus: false });
       }
     } else if (r.type === 'boss') {
-      // Boss spawned dormant until player enters boss room!
-      const bMaxHp = Math.round(bossDef.hp * (1 + (floor - 1) * 0.16 + (floor > 3 ? (floor - 3) * 0.25 : 0)));
+      // Progressive floor-level boss scaling (HP, ATK, SPD, tighter phases & higher rewards!)
+      const tier = floor;
+      const hpMult = 1 + (floor - 1) * 0.42 + (floor > 2 ? Math.pow(floor - 2, 1.35) * 0.28 : 0);
+      const atkMult = 1 + (floor - 1) * 0.22;
+      const spdMult = 1 + Math.min(0.45, (floor - 1) * 0.08);
+      const bMaxHp = Math.round(bossDef.hp * hpMult);
       enemies.push({
-        id: uid(), isBoss: true, bossKey: bossDef.key, name: bossDef.name, title: bossDef.title,
+        id: uid(), isBoss: true, bossKey: bossDef.key, tier,
+        name: `${bossDef.name} · LV.${tier}`, title: bossDef.title,
         roomId: r.id, x: r.mx, y: r.my, homeX: r.mx, homeY: r.my,
-        hp: bMaxHp, maxHp: bMaxHp, atk: Math.round(bossDef.atk * (1 + (floor - 1) * 0.14)),
-        spd: bossDef.spd, radius: bossDef.radius, score: bossDef.score + (floor - 1) * 200,
-        xp: 120 + floor * 55, gold: [45 + floor * 25, 80 + floor * 38],
-        facing: -1, anim: 0, state: 'idle', timer: 0.9, flash: 0, slow: 0,
-        vx: 0, vy: 0, phase: 1, active: false, attackIdx: 0, telegraph: null
+        hp: bMaxHp, maxHp: bMaxHp, atk: Math.round(bossDef.atk * atkMult),
+        spd: Math.round(bossDef.spd * spdMult), radius: bossDef.radius,
+        score: bossDef.score + (floor - 1) * 350,
+        xp: 140 + floor * 75, gold: [55 + floor * 32, 95 + floor * 48],
+        facing: -1, anim: 0, state: 'idle', timer: 0.85, flash: 0, slow: 0,
+        vx: 0, vy: 0, phase: 1, active: false, attackIdx: 0, telegraph: null, scaleMult
       });
       // Ambient boss lights
-      lights.push({ x: r.mx, y: r.my, r: 82, color: biomeIdx === 2 ? 'blue' : 'purple', flicker: true });
+      lights.push({ x: r.mx, y: r.my, r: 96, color: biomeIdx === 2 ? 'blue' : 'purple', flicker: true });
     }
   }
 
@@ -3066,16 +3246,27 @@ function buildCatacomb(floor, seed) {
           g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(sx, sy, 6, 1);
         }
       }
-      if (brng() < 0.16) {
+      if (brng() < 0.18) {
         g.fillStyle = biome.moss;
         g.fillRect(px + randInt(brng, 1, 12), py + randInt(brng, 1, 12), 2, 2);
+      }
+      if (brng() < 0.11) {
+        g.fillStyle = biomeIdx === 1 ? '#ff7d30' : (biomeIdx === 2 ? '#80e5ff' : '#4ce3a8');
+        const gx = px + randInt(brng, 2, 12), gy = py + randInt(brng, 2, 12);
+        g.fillRect(gx, gy, 2, 1); g.fillRect(gx + 1, gy + 1, 1, 1);
       }
       if (brng() < 0.10) {
         g.fillStyle = '#c9d4e0'; // scattered tiny bone chips / rubble
         g.fillRect(px + randInt(brng, 2, 12), py + randInt(brng, 2, 12), 2, 1);
       }
+      // Subtle floor cracks & carved rune lines in dark stone
+      if (brng() < 0.08) {
+        g.fillStyle = biome.mortar;
+        const cxk = px + randInt(brng, 3, 10), cyk = py + randInt(brng, 3, 10);
+        g.fillRect(cxk, cyk, 4, 1); g.fillRect(cxk + 2, cyk + 1, 3, 1);
+      }
     } else if (t === 2) {
-      // Wall / Pillar
+      // Ornate Wall / Pillar with arches, glowing runes, dripping biome accents & cracks!
       const belowFloor = (grid[y + 1]?.[x] === 1 || grid[y + 1]?.[x] === 3);
       if (belowFloor) {
         g.fillStyle = biome.wallTop; g.fillRect(px, py, TS, 5);
@@ -3083,6 +3274,24 @@ function buildCatacomb(floor, seed) {
         g.fillStyle = biome.wallFace; g.fillRect(px, py + 6, TS, TS - 6);
         g.fillStyle = biome.wallFace2;
         g.fillRect(px, py + 11, TS, 1); g.fillRect(px + 7, py + 6, 1, 5); g.fillRect(px + 14, py + 12, 1, 4);
+        // Ornate wall details: recessed skull alcove / glowing carved rune / mossy vines / icicles / lava drips
+        const roll = hash2(x * 7 + floor, y * 13);
+        if (roll > 0.78) {
+          // Gothic arched niche with tiny bone skull or ember glow
+          g.fillStyle = '#0d0914'; g.fillRect(px + 4, py + 7, 8, 8);
+          g.fillStyle = biome.wallTrim; g.fillRect(px + 3, py + 7, 1, 8); g.fillRect(px + 12, py + 7, 1, 8);
+          if (biomeIdx === 1) { g.fillStyle = '#ff9436'; g.fillRect(px + 6, py + 10, 4, 4); }
+          else { g.fillStyle = '#dce6f2'; g.fillRect(px + 6, py + 9, 4, 4); g.fillStyle = '#120d1f'; g.fillRect(px + 6, py + 11, 1, 1); g.fillRect(px + 9, py + 11, 1, 1); }
+        } else if (roll > 0.56) {
+          // Glowing biome rune sigil etched in masonry
+          g.fillStyle = biome.accent;
+          g.fillRect(px + 7, py + 8, 2, 5); g.fillRect(px + 5, py + 10, 6, 1);
+        } else if (roll > 0.34) {
+          // Dripping moss vines / magma veins / frost icicles
+          g.fillStyle = biomeIdx === 0 ? '#32db9f' : (biomeIdx === 1 ? '#ff6a26' : '#96f0ff');
+          g.fillRect(px + 2, py + 6, 2, 6); g.fillRect(px + 11, py + 6, 2, 4);
+          g.fillStyle = biome.wallTrim; g.fillRect(px + 11, py + 6, 1, 2);
+        }
       } else {
         g.fillStyle = biome.wallTop; g.fillRect(px, py, TS, TS);
         g.fillStyle = biome.wallTrim;
@@ -3093,23 +3302,48 @@ function buildCatacomb(floor, seed) {
     }
   }
 
-  // Draw crisp framed center carpets AFTER carving corridors + glowing rune medallions!
+  // Draw ornate stitched carpets + arcane celestial rune seals in special rooms + doorway runners!
   for (const r of rooms) {
     if (r.type === 'boss' || r.type === 'treasure' || r.type === 'start' || r.type === 'shrine') {
       const padX = Math.max(2, Math.floor(r.w / 4)), padY = 2;
       const cx0 = (r.x + padX) * TS, cy0 = (r.y + padY) * TS;
       const cw = (r.w - padX * 2) * TS, ch = (r.h - padY * 2) * TS;
+      // Double stitched ornate trim + dark shadow
+      g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(cx0 - 3, cy0 - 2, cw + 6, ch + 6);
       g.fillStyle = biome.carpetTrim; g.fillRect(cx0 - 2, cy0 - 2, cw + 4, ch + 4);
       g.fillStyle = biome.carpet; g.fillRect(cx0, cy0, cw, ch);
+      g.strokeStyle = biome.carpetTrim; g.lineWidth = 1;
+      g.strokeRect(cx0 + 3.5, cy0 + 3.5, cw - 7, ch - 7);
+      // Corner diamonds
       g.fillStyle = biome.carpetTrim;
-      g.fillRect(cx0 + 2, cy0 + 2, 3, 3); g.fillRect(cx0 + cw - 5, cy0 + 2, 3, 3);
-      g.fillRect(cx0 + 2, cy0 + ch - 5, 3, 3); g.fillRect(cx0 + cw - 5, cy0 + ch - 5, 3, 3);
-      // Center arcane rune medallion
+      for (const [dx, dy] of [[cx0 + 4, cy0 + 4], [cx0 + cw - 7, cy0 + 4], [cx0 + 4, cy0 + ch - 7], [cx0 + cw - 7, cy0 + ch - 7]]) {
+        g.fillRect(dx, dy, 3, 3);
+      }
+      // Elaborate celestial compass / rune circle inside boss & shrine rooms!
       g.save();
-      g.strokeStyle = biome.accent; g.globalAlpha = 0.55; g.lineWidth = 2;
-      g.beginPath(); g.arc(r.mx, r.my, r.type === 'boss' ? 32 : 18, 0, Math.PI * 2); g.stroke();
+      const rad = r.type === 'boss' ? 40 : 20;
+      g.strokeStyle = r.type === 'boss' ? '#ff6b85' : biome.accent;
+      g.globalAlpha = r.type === 'boss' ? 0.62 : 0.55; g.lineWidth = 2;
+      g.beginPath(); g.arc(r.mx, r.my, rad, 0, Math.PI * 2); g.stroke();
       g.lineWidth = 1;
-      g.beginPath(); g.arc(r.mx, r.my, r.type === 'boss' ? 22 : 11, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(r.mx, r.my, Math.round(rad * 0.66), 0, Math.PI * 2); g.stroke();
+      const spokes = r.type === 'boss' ? 8 : 4;
+      for (let i = 0; i < spokes; i++) {
+        const a = (Math.PI * 2 * i) / spokes;
+        g.beginPath();
+        g.moveTo(r.mx + Math.cos(a) * Math.round(rad * 0.35), r.my + Math.sin(a) * Math.round(rad * 0.35));
+        g.lineTo(r.mx + Math.cos(a) * rad, r.my + Math.sin(a) * rad);
+        g.stroke();
+        g.fillStyle = biome.carpetTrim;
+        g.fillRect(Math.round(r.mx + Math.cos(a + Math.PI / spokes) * (rad - 4)) - 1, Math.round(r.my + Math.sin(a + Math.PI / spokes) * (rad - 4)) - 1, 3, 3);
+      }
+      g.restore();
+    } else if (r.type === 'combat' || r.type === 'trap') {
+      // Subtle weathered rune ring in combat arenas so no room looks bare!
+      g.save();
+      g.strokeStyle = biome.accent; g.globalAlpha = 0.24; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(r.mx, r.my, 24, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(r.mx, r.my, 12, 0, Math.PI * 2); g.stroke();
       g.restore();
     }
   }
@@ -4293,17 +4527,30 @@ function updateBossAI(b, dt) {
   const dx = h.x - b.x, dy = h.y - b.y;
   const a = Math.atan2(dy, dx);
   b.facing = dx >= 0 ? 1 : -1;
+  const tier = b.tier || 1;
+  const p2Ratio = tier >= 2 ? 0.56 : 0.50;
+  const bonusProjs = Math.min(6, (tier - 1) * 2);
 
-  if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
+  if (b.phase === 1 && b.hp <= b.maxHp * p2Ratio) {
     b.phase = 2;
-    spawnRing(b.x, b.y, 70, '#ff4f6a', 0.5);
-    spawnBurst(b.x, b.y, '#ff4f6a', 22, 85);
+    spawnRing(b.x, b.y, 74, '#ff4f6a', 0.5);
+    spawnBurst(b.x, b.y, '#ff4f6a', 24, 88);
     addText(b.x, b.y - 26, 'ENRAGED!', '#ff5c77', 1.25);
-    state.cam.shake = 5;
+    state.cam.shake = 5.5;
+  }
+  if (tier >= 2 && b.phase === 2 && b.hp <= b.maxHp * 0.28) {
+    b.phase = 3;
+    spawnRing(b.x, b.y, 92, '#ffe066', 0.55);
+    spawnRing(b.x, b.y, 64, '#ff2e55', 0.42);
+    spawnBurst(b.x, b.y, '#ffaa44', 30, 108);
+    addText(b.x, b.y - 28, 'OVERDRIVE!', '#ffe066', 1.3);
+    state.cam.shake = 7;
   }
 
   b.timer -= dt;
-  const spd = b.spd * (b.phase === 2 ? 1.2 : 1) * (b.slow > 0 ? 0.68 : 1);
+  const phaseSpd = b.phase >= 3 ? 1.38 : (b.phase === 2 ? 1.22 : 1.0);
+  const spd = b.spd * phaseSpd * (b.slow > 0 ? 0.68 : 1);
+  const projSpdMult = 1 + Math.min(0.42, (tier - 1) * 0.10 + (b.phase >= 3 ? 0.16 : 0));
 
   if (b.state === 'idle' || b.state === 'chase') {
     if (b.bossKey !== 'lich' || d > 95) {
@@ -4313,8 +4560,9 @@ function updateBossAI(b, dt) {
     if (b.timer <= 0) {
       b.attackIdx = (b.attackIdx + 1) % 3;
       b.state = 'windup';
-      b.timer = b.phase === 2 ? 0.55 : 0.72;
-      b.telegraph = { type: 'circle', x: b.attackIdx === 1 ? h.x : b.x, y: b.attackIdx === 1 ? h.y : b.y, r: b.attackIdx === 1 ? 30 : 48, angle: a };
+      const baseWindup = b.phase >= 3 ? 0.42 : (b.phase === 2 ? 0.52 : 0.68);
+      b.timer = Math.max(0.30, baseWindup - (tier - 1) * 0.045);
+      b.telegraph = { type: 'circle', x: b.attackIdx === 1 ? h.x : b.x, y: b.attackIdx === 1 ? h.y : b.y, r: b.attackIdx === 1 ? (tier >= 3 ? 36 : 30) : (48 + Math.min(16, (tier - 1) * 4)), angle: a };
     }
   } else if (b.state === 'windup') {
     if (b.timer <= 0) {
@@ -4322,72 +4570,87 @@ function updateBossAI(b, dt) {
       const tg = b.telegraph;
       b.telegraph = null;
       b.state = 'chase';
-      b.timer = b.phase === 2 ? 1.35 : 1.75;
+      const baseCd = b.phase >= 3 ? 0.90 : (b.phase === 2 ? 1.25 : 1.65);
+      b.timer = Math.max(0.68, baseCd - (tier - 1) * 0.10);
 
       if (b.bossKey === 'warden') {
         if (atkType === 0) {
-          // Ground shockwave + radial blades
-          spawnRing(b.x, b.y, 58, '#ff7052', 0.35);
-          state.cam.shake = 4.5;
-          if (d < 58) damagePlayer(b.atk * 1.2, b.x, b.y);
-          const count = b.phase === 2 ? 10 : 6;
+          // Ground shockwave + escalating radial blade ring!
+          const rr = 58 + Math.min(18, (tier - 1) * 5);
+          spawnRing(b.x, b.y, rr, b.phase >= 3 ? '#ffe066' : '#ff7052', 0.36);
+          state.cam.shake = 5;
+          if (d < rr) damagePlayer(b.atk * 1.2, b.x, b.y);
+          const count = (b.phase >= 3 ? 12 : (b.phase === 2 ? 10 : 6)) + bonusProjs;
           for (let i = 0; i < count; i++) {
             const ka = (Math.PI * 2 * i) / count + state.time * 0.5;
-            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 112, vy: Math.sin(ka) * 112, dmg: b.atk * 0.85, r: 4, color: '#a8d1ff', life: 2.2, kind: 'orb' });
+            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 112 * projSpdMult, vy: Math.sin(ka) * 112 * projSpdMult, dmg: b.atk * 0.85, r: 4, color: b.phase >= 3 ? '#ff9944' : '#a8d1ff', life: 2.3, kind: 'orb' });
           }
         } else if (atkType === 1) {
-          // Leaping charge slam
-          moveWithCollision(b, Math.cos(a) * 52, Math.sin(a) * 52, b.radius * 0.8);
-          spawnRing(b.x, b.y, 44, '#ffe066', 0.3);
-          state.cam.shake = 4;
-          if (dist(b.x, b.y, h.x, h.y) < 44) damagePlayer(b.atk * 1.15, b.x, b.y);
+          // Leaping charge slam + shockwave cross at LV.2+!
+          moveWithCollision(b, Math.cos(a) * (52 + Math.min(20, (tier - 1) * 6)), Math.sin(a) * (52 + Math.min(20, (tier - 1) * 6)), b.radius * 0.8);
+          spawnRing(b.x, b.y, 46, '#ffe066', 0.32);
+          state.cam.shake = 4.5;
+          if (dist(b.x, b.y, h.x, h.y) < 46) damagePlayer(b.atk * 1.15, b.x, b.y);
+          if (tier >= 2 || b.phase >= 2) {
+            const c = b.phase >= 3 ? 8 : 4;
+            for (let i = 0; i < c; i++) {
+              const ka = a + (Math.PI * 2 * i) / c;
+              state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 124 * projSpdMult, vy: Math.sin(ka) * 124 * projSpdMult, dmg: b.atk * 0.8, r: 4, color: '#ff667a', life: 1.9, kind: 'orb' });
+            }
+          }
         } else {
-          // Fan slash waves
-          const cnt = b.phase === 2 ? 5 : 3;
+          // Wide fan slash waves
+          const cnt = (b.phase >= 3 ? 7 : (b.phase === 2 ? 5 : 3)) + (tier >= 3 ? 2 : 0);
           for (let i = -(cnt >> 1); i <= (cnt >> 1); i++) {
-            const ka = a + i * 0.24;
-            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 135, vy: Math.sin(ka) * 135, dmg: b.atk, r: 4.5, color: '#ff667a', life: 2.2, kind: 'orb' });
+            const ka = a + i * 0.21;
+            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 138 * projSpdMult, vy: Math.sin(ka) * 138 * projSpdMult, dmg: b.atk, r: 4.5, color: '#ff667a', life: 2.3, kind: 'orb' });
           }
         }
       } else if (b.bossKey === 'matriarch') {
         if (atkType === 0 || atkType === 2) {
-          const cnt = b.phase === 2 ? 7 : 5;
+          const cnt = (b.phase >= 3 ? 9 : (b.phase === 2 ? 7 : 5)) + (tier >= 3 ? 2 : 0);
           for (let i = -(cnt >> 1); i <= (cnt >> 1); i++) {
-            const ka = a + i * 0.20;
-            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 125, vy: Math.sin(ka) * 125, dmg: b.atk * 0.85, r: 4, color: '#6eff78', life: 2.4, kind: 'poison' });
+            const ka = a + i * 0.19;
+            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 128 * projSpdMult, vy: Math.sin(ka) * 128 * projSpdMult, dmg: b.atk * 0.85, r: 4, color: b.phase >= 3 ? '#c8ff52' : '#6eff78', life: 2.4, kind: 'poison' });
           }
         } else {
-          // Summon crypt slime/bat if fewer than 4 minions
+          // Summon floor-scaled minions!
           const minions = state.map.enemies.filter(e => !e.isBoss && e.roomId === b.roomId);
-          if (minions.length < (b.phase === 2 ? 4 : 2)) {
-            const mk = Math.random() < 0.5 ? 'slime' : 'bat';
+          const cap = Math.min(6, (b.phase >= 3 ? 5 : (b.phase === 2 ? 4 : 2)) + Math.floor((tier - 1) / 2));
+          const summonCnt = b.phase >= 3 ? 2 : 1;
+          for (let s = 0; s < summonCnt && minions.length + s < cap; s++) {
+            const mk = (tier >= 3 && Math.random() < 0.35) ? 'acolyte' : (Math.random() < 0.5 ? 'slime' : 'bat');
             const def = ENEMY_DEFS[mk];
+            const sm = b.scaleMult || (1 + (tier - 1) * 0.25);
             state.map.enemies.push({
               id: uid(), kind: mk, name: def.name, roomId: b.roomId, isBoss: false,
-              x: b.x + (Math.random() - 0.5) * 32, y: b.y + 18, vx: 0, vy: 0,
-              hp: Math.round(def.hp * 1.1), maxHp: Math.round(def.hp * 1.1), atk: def.atk + 2, spd: def.spd,
-              radius: def.radius, xp: 10, score: 20, gold: [2, 5], facing: 1, anim: 0,
+              x: b.x + (Math.random() - 0.5) * 38, y: b.y + 18, vx: 0, vy: 0,
+              hp: Math.round(def.hp * sm), maxHp: Math.round(def.hp * sm),
+              atk: Math.round(def.atk * (1 + (tier - 1) * 0.16)), spd: def.spd,
+              radius: def.radius, xp: 12, score: 25, gold: [3, 6], facing: 1, anim: 0,
               state: 'chase', timer: 0.4, flash: 0, slow: 0, aggro: true, telegraph: null
             });
             spawnBurst(b.x, b.y + 18, '#6eff78', 10, 40);
           }
         }
       } else {
-        // Vaelor, Azure Lich!
+        // Sylarion, Rift-Lich!
         if (atkType === 0) {
-          // Rotating azure spiral
-          const cnt = b.phase === 2 ? 12 : 8;
+          // Rotating azure spiral ring (+ counter ring on Overdrive!)
+          const cnt = (b.phase >= 3 ? 14 : (b.phase === 2 ? 12 : 8)) + Math.min(6, (tier - 1) * 2);
           for (let i = 0; i < cnt; i++) {
             const ka = (Math.PI * 2 * i) / cnt + state.time;
-            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 116, vy: Math.sin(ka) * 116, dmg: b.atk * 0.9, r: 4.5, color: '#5ce1ff', life: 2.6, kind: 'orb' });
+            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 116 * projSpdMult, vy: Math.sin(ka) * 116 * projSpdMult, dmg: b.atk * 0.9, r: 4.5, color: '#5ce1ff', life: 2.6, kind: 'orb' });
           }
         } else if (atkType === 1 && tg) {
-          // Falling frost meteor at telegraphed spot!
-          spawnRing(tg.x, tg.y, tg.r, '#5ce1ff', 0.4);
-          spawnBurst(tg.x, tg.y, '#96f2ff', 18, 70);
-          state.cam.shake = 4.2;
-          if (dist(h.x, h.y, tg.x, tg.y) <= tg.r + 4) damagePlayer(b.atk * 1.25, tg.x, tg.y, 'CHILL');
-          // Teleport briefly inside arena
+          // Falling frost meteor(s) + brief arena blink!
+          const hits = (b.phase >= 3 || tier >= 3) ? [[tg.x, tg.y], [h.x + (Math.random() - 0.5) * 44, h.y + (Math.random() - 0.5) * 44]] : [[tg.x, tg.y]];
+          for (const [mx, my] of hits) {
+            spawnRing(mx, my, tg.r, b.phase >= 3 ? '#c478ff' : '#5ce1ff', 0.42);
+            spawnBurst(mx, my, '#96f2ff', 18, 72);
+            if (dist(h.x, h.y, mx, my) <= tg.r + 4) damagePlayer(b.atk * 1.25, mx, my, 'CHILL');
+          }
+          state.cam.shake = 4.8;
           const r = state.map.bossRoom;
           const nx = r.px + 34 + Math.random() * (r.pw - 68);
           const ny = r.py + 34 + Math.random() * (r.ph - 68);
@@ -4395,11 +4658,23 @@ function updateBossAI(b, dt) {
           b.x = nx; b.y = ny;
           spawnBurst(b.x, b.y, '#63e2ff', 10, 45);
         } else {
-          // Homing-ish triple lance volley + occasional skeleton summon in phase 2
-          const cnt = b.phase === 2 ? 6 : 4;
+          // Piercing lance volley + phase 2/3 skeleton acolyte summon!
+          const cnt = (b.phase >= 3 ? 8 : (b.phase === 2 ? 6 : 4)) + (tier >= 4 ? 2 : 0);
           for (let i = 0; i < cnt; i++) {
-            const ka = a + (i - (cnt - 1) / 2) * 0.16;
-            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 142, vy: Math.sin(ka) * 142, dmg: b.atk * 0.92, r: 4, color: '#c478ff', life: 2.5, kind: 'orb' });
+            const ka = a + (i - (cnt - 1) / 2) * 0.15;
+            state.entities.eProjs.push({ x: b.x, y: b.y, vx: Math.cos(ka) * 142 * projSpdMult, vy: Math.sin(ka) * 142 * projSpdMult, dmg: b.atk * 0.92, r: 4, color: b.phase >= 3 ? '#ff5cb8' : '#c478ff', life: 2.5, kind: 'orb' });
+          }
+          if (b.phase >= 2 && state.map.enemies.filter(e => !e.isBoss && e.roomId === b.roomId).length < (b.phase >= 3 ? 3 : 2)) {
+            const def = ENEMY_DEFS.skeleton;
+            const sm = b.scaleMult || 1;
+            state.map.enemies.push({
+              id: uid(), kind: 'skeleton', name: def.name, roomId: b.roomId, isBoss: false,
+              x: b.x + 22, y: b.y + 12, vx: 0, vy: 0,
+              hp: Math.round(def.hp * sm), maxHp: Math.round(def.hp * sm),
+              atk: Math.round(def.atk * (1 + (tier - 1) * 0.16)), spd: def.spd,
+              radius: def.radius, xp: 14, score: 30, gold: [4, 8], facing: 1, anim: 0,
+              state: 'chase', timer: 0.4, flash: 0, slow: 0, aggro: true, telegraph: null
+            });
           }
         }
       }
@@ -5034,6 +5309,22 @@ function render() {
       ctx.fillRect(Math.round(ox), Math.round(oy), i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1);
     }
     ctx.restore();
+  } else {
+    // Live atmospheric catacomb motes unique to each biome (spores / fire embers / frost flakes!)
+    ctx.save();
+    const bi = (m.floor - 1) % 3;
+    const cols = bi === 0 ? ['#5cf2c2', '#a8fff0', '#c496ff'] : (bi === 1 ? ['#ff9933', '#ffe066', '#ff4d2e'] : ['#96efff', '#ffffff', '#b896ff']);
+    for (let i = 0; i < 28; i++) {
+      const spX = bi === 1 ? 8 : (bi === 2 ? 16 : 10);
+      const spY = bi === 1 ? -18 - (i % 4) * 5 : (bi === 2 ? 14 + (i % 4) * 4 : 6 + (i % 3) * 3);
+      const wob = Math.sin(state.time * (1.4 + (i % 3) * 0.5) + i * 2.3) * 8;
+      const px = ((i * 97 + state.time * spX + wob) % VW + VW) % VW;
+      const py = ((i * 67 + state.time * spY) % VH + VH) % VH;
+      ctx.globalAlpha = 0.45 + 0.35 * Math.abs(Math.sin(state.time * 2 + i));
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(Math.round(px), Math.round(py), (i % 4 === 0) ? 2 : 1, (i % 4 === 0) ? 2 : 1);
+    }
+    ctx.restore();
   }
 
   // 7. World-space prompt & floating damage texts
@@ -5398,6 +5689,58 @@ function drawProp(p, cx, cy) {
   } else if (p.kind === 'mushrooms') {
     const s = Atlas.mushrooms;
     ctx.drawImage(s, sx - Math.floor(s.width / 2), sy - s.height + 4);
+  } else if (p.kind === 'caveBloom' || p.kind === 'frostBloom') {
+    // Glowing subterranean moon-blossoms / frost flowers!
+    const frost = p.kind === 'frostBloom';
+    ctx.fillStyle = frost ? '#1b476e' : '#184738';
+    ctx.fillRect(sx - 5, sy, 10, 3);
+    ctx.fillStyle = frost ? '#4cc9ff' : '#35d6a6';
+    ctx.fillRect(sx - 3, sy - 2, 6, 3);
+    const pulse = Math.sin(state.time * 3 + p.x) > 0 ? 1 : 0;
+    ctx.fillStyle = frost ? '#9ceeff' : '#ff82c8';
+    ctx.fillRect(sx - 4, sy - 4, 3, 2); ctx.fillRect(sx + 1, sy - 5, 3, 2);
+    ctx.fillStyle = frost ? '#ffffff' : '#ffe8f4';
+    ctx.fillRect(sx - 3, sy - 4 - pulse, 1, 1); ctx.fillRect(sx + 2, sy - 5 - pulse, 1, 1);
+  } else if (p.kind === 'emberVent') {
+    // Glowing magma fissure vent with flickering embers
+    ctx.fillStyle = '#24100d'; ctx.beginPath(); ctx.ellipse(sx, sy + 1, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff6b26'; ctx.fillRect(sx - 4, sy - 1, 8, 3);
+    const ef = Math.floor(state.time * 6 + p.x) % 5;
+    ctx.fillStyle = '#ffe066'; ctx.fillRect(sx - 2, sy - 2 - ef, 2, 2); ctx.fillRect(sx + 2, sy - 1, 2, 1);
+  } else if (p.kind === 'skullPile') {
+    drawShadow(sx, sy + 2, 6, 2);
+    ctx.fillStyle = '#9aa8bd'; ctx.fillRect(sx - 5, sy - 1, 10, 3);
+    ctx.fillStyle = '#e5ebf2'; ctx.fillRect(sx - 3, sy - 5, 6, 5);
+    ctx.fillStyle = '#181424'; ctx.fillRect(sx - 2, sy - 3, 1, 1); ctx.fillRect(sx + 1, sy - 3, 1, 1);
+    ctx.fillStyle = '#cfd8e3'; ctx.fillRect(sx + 2, sy - 2, 4, 3);
+  } else if (p.kind === 'boneRibs') {
+    // Eerie giant fossilized ribcage framing crypt arenas
+    ctx.fillStyle = '#1a1524'; ctx.fillRect(sx - 7, sy + 2, 14, 2);
+    for (let i = -2; i <= 2; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#dce3ed' : '#b2becd';
+      ctx.fillRect(sx + i * 3 - 1, sy - 5 - (i === 0 ? 1 : 0), 2, 7);
+    }
+    ctx.fillStyle = '#fff'; ctx.fillRect(sx - 4, sy - 5, 2, 1); ctx.fillRect(sx + 2, sy - 5, 2, 1);
+  } else if (p.kind === 'bannerWall') {
+    const sw = Math.round(Math.sin(state.time * 2.2 + p.x) * 1);
+    ctx.fillStyle = '#3b2b1d'; ctx.fillRect(sx - 6, sy - 1, 12, 2);
+    ctx.fillStyle = p.color; ctx.fillRect(sx - 5, sy + 1, 10, 12);
+    ctx.fillRect(sx - 5 + sw, sy + 12, 4, 4); ctx.fillRect(sx + 1 + sw, sy + 12, 4, 4);
+    ctx.fillStyle = p.trim; ctx.fillRect(sx - 1, sy + 3, 2, 6); ctx.fillRect(sx - 3, sy + 5, 6, 2);
+  } else if (p.kind === 'ironChain') {
+    const sw = Math.round(Math.sin(state.time * 1.8 + p.x) * 1);
+    for (let k = 0; k < 5; k++) {
+      ctx.fillStyle = k % 2 === 0 ? '#78869e' : '#3a4254';
+      ctx.fillRect(sx + (k > 2 ? sw : 0), sy + k * 3, 2, 3);
+    }
+  } else if (p.kind === 'statue') {
+    // Weathered gothic knight/gargoyle plinth statue flanking boss & shrine entries!
+    drawShadow(sx, sy + 3, 6, 2.5);
+    ctx.fillStyle = '#242938'; ctx.fillRect(sx - 5, sy - 2, 10, 5);
+    ctx.fillStyle = '#5c6882'; ctx.fillRect(sx - 4, sy - 12, 8, 10);
+    ctx.fillStyle = '#8d9cb8'; ctx.fillRect(sx - 3, sy - 17, 6, 5);
+    ctx.fillStyle = '#4cc9ff'; ctx.fillRect(sx - 2, sy - 15, 1, 1); ctx.fillRect(sx + 1, sy - 15, 1, 1);
+    ctx.fillStyle = '#b8c7e0'; ctx.fillRect(sx - 2, sy - 11, 2, 6);
   } else if (p.kind === 'sconce') {
     // Rich ornate flickering wall brazier!
     ctx.fillStyle = '#1f2536'; ctx.fillRect(sx - 4, sy - 1, 8, 6);
@@ -5460,9 +5803,15 @@ function drawEnemy(e, cx, cy) {
     const dw = Math.round(spr.width * sc), dh = Math.round(spr.height * sc);
     const hover = e.bossKey === 'lich' ? Math.round(Math.sin(state.time * 4) * 3) : Math.round(Math.sin(state.time * 3) * 0.8);
     drawShadow(sx, sy + 7, 13, 5);
-    if (e.phase === 2) {
-      ctx.strokeStyle = 'rgba(255,70,96,0.65)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(sx, sy + 6, 17, 7, 0, 0, Math.PI * 2); ctx.stroke();
+    if (e.phase >= 2) {
+      const p3 = e.phase >= 3;
+      ctx.strokeStyle = p3 ? `rgba(255,214,64,${0.65 + 0.3 * Math.sin(state.time * 12)})` : 'rgba(255,70,96,0.72)';
+      ctx.lineWidth = p3 ? 2.2 : 1.5;
+      ctx.beginPath(); ctx.ellipse(sx, sy + 6, p3 ? 20 : 17, p3 ? 8 : 7, 0, 0, Math.PI * 2); ctx.stroke();
+      if (p3) {
+        ctx.strokeStyle = 'rgba(255,46,85,0.68)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(sx, sy + 6, 25, 10, 0, 0, Math.PI * 2); ctx.stroke();
+      }
     }
     ctx.drawImage(spr, Math.round(sx - dw / 2), Math.round(sy - dh + 9 + hover), dw, dh);
     return;
@@ -5655,13 +6004,15 @@ function renderHUD() {
   // Active Boss Bar (top-center!)
   if (state.activeBoss && state.activeBoss.hp > 0) {
     const b = state.activeBoss;
-    const bw = 248, bx = Math.floor((VW - bw) / 2), by = 18;
-    ctx.fillStyle = 'rgba(12, 8, 18, 0.90)';
+    const p3 = b.phase >= 3, p2 = b.phase === 2;
+    const bw = 256, bx = Math.floor((VW - bw) / 2), by = 18;
+    ctx.fillStyle = 'rgba(12, 8, 18, 0.92)';
     ctx.fillRect(bx - 6, by - 12, bw + 12, 26);
-    ctx.strokeStyle = b.phase === 2 ? '#ff4f6a' : '#c99b42'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = p3 ? '#ffe066' : (p2 ? '#ff4f6a' : '#c99b42'); ctx.lineWidth = 1.5;
     ctx.strokeRect(bx - 5.5, by - 11.5, bw + 11, 25);
-    drawPixText(ctx, b.name, VW / 2, by - 9, b.phase === 2 ? '#ff8ea1' : '#ffe285', 1, 'center', 'shadow');
-    drawBar(bx, by, bw, 9, b.hp / b.maxHp, b.phase === 2 ? '#cc1f3d' : '#7a25a8', b.phase === 2 ? '#ff6b85' : '#db78ff', `${Math.ceil(b.hp)}/${b.maxHp}`);
+    const tag = p3 ? `${b.name} [OVERDRIVE]` : (p2 ? `${b.name} [ENRAGED]` : b.name);
+    drawPixText(ctx, tag, VW / 2, by - 9, p3 ? '#ffe066' : (p2 ? '#ff8ea1' : '#ffe285'), 1, 'center', 'shadow');
+    drawBar(bx, by, bw, 9, b.hp / b.maxHp, p3 ? '#b81038' : (p2 ? '#cc1f3d' : '#7a25a8'), p3 ? '#ff9944' : (p2 ? '#ff6b85' : '#db78ff'), `${Math.ceil(b.hp)}/${b.maxHp}`);
   }
 }
 
@@ -5804,6 +6155,24 @@ function drawSpriteIntoCanvas(cv, spr) {
 }
 
 function buildStartUI() {
+  renderPixBanner(document.getElementById('startBadgeCanvas'), 'MOURNEKEEP CHRONICLES', {
+    scale: 2, pad: 1, depth: 1, colors: ['#d6f6ff', '#6be0ff', '#2c8eff'], outline: '#071226', shadow: '#040a18'
+  });
+  renderPixBanner(document.getElementById('titleLogoCanvas'), 'SHARDVANE', {
+    scale: 9, pad: 4, depth: 5, colors: ['#ffffff', '#9ce8ff', '#2c82f0'], outline: '#070b1a', shadow: '#0f2c66'
+  });
+  renderPixBanner(document.getElementById('startSubCanvas'), 'CROSS THE RIFTVEIL · VAULTS OF MOURNEKEEP', {
+    scale: 2, pad: 1, depth: 1, colors: ['#eef5ff', '#b8d0f2', '#7d99c7'], outline: '#060812', shadow: '#04060d'
+  });
+  renderPixBanner(document.getElementById('invTitleCanvas'), 'HERO PACK & GEAR', {
+    scale: 3, pad: 2, depth: 2, colors: ['#fff4c4', '#ffd24d', '#cc7a14'], outline: '#140c04', shadow: '#4a2504'
+  });
+  renderPixBanner(document.getElementById('shrineTitleCanvas'), 'ANCIENT SHRINE', {
+    scale: 3, pad: 2, depth: 2, colors: ['#e8fbff', '#63e2ff', '#1c78e0'], outline: '#061224', shadow: '#0c2c5c'
+  });
+  renderPixBanner(document.getElementById('pauseTitleCanvas'), 'PAUSED', {
+    scale: 3, pad: 2, depth: 2, colors: ['#fff4c4', '#ffd24d', '#cc7a14'], outline: '#140c04', shadow: '#4a2504'
+  });
   const grid = document.getElementById('classGrid');
   grid.innerHTML = '';
   for (const id of ['warrior', 'wizard', 'ranger']) {
@@ -6033,7 +6402,9 @@ function renderShop() {
     alchemist: { title: 'THE BUBBLING HEX', quote: 'Vespera: "Drink fast, scream later. Fresh hexes inside."' },
     merchant:  { title: "ZOLTIK'S HOARD",   quote: 'Zoltik: "Shinies? Charms? Slightly cursed rings? Deal!"' }
   }[shopId];
-  document.getElementById('shopTitle').textContent = meta.title;
+  renderPixBanner(document.getElementById('shopTitleCanvas'), meta.title, {
+    scale: 3, pad: 2, depth: 2, colors: ['#fff4c4', '#ffd24d', '#cc7a14'], outline: '#140c04', shadow: '#4a2504'
+  });
   document.getElementById('shopQuote').textContent = meta.quote;
   document.getElementById('shopGold').textContent = `${h.gold}g`;
 
@@ -6220,15 +6591,32 @@ function showEndModal(victory = false) {
   closeAllModals();
   state.mode = 'modal';
   const ov = document.getElementById('endOverlay');
-  ov.classList.remove('hidden');
+  const panel = document.getElementById('endPanel');
+  ov.classList.remove('hidden', 'death-bg', 'victory-bg');
+  ov.classList.add(victory ? 'victory-bg' : 'death-bg');
+  panel.classList.remove('death-panel', 'victory-panel');
+  panel.classList.add(victory ? 'victory-panel' : 'death-panel');
+
   const meta = loadMeta();
-  document.getElementById('endBanner').textContent = victory ? 'Mournekeep Claimed' : 'Soul Claimed';
-  const title = document.getElementById('endTitle');
-  title.textContent = victory ? 'ASCENDED!' : 'SHATTERED';
-  title.style.color = victory ? '#ffe066' : '#ff5c77';
-  document.getElementById('endSubtitle').textContent = victory
-    ? 'Sylarion, the Rift-Lich, turns to ash — the Riftveil kneels to your legend! Descend further or return to Cindermere.'
-    : 'The vaults devour another soul. Your high score endures — rise anew in Cindermere.';
+  drawEndEmblem(document.getElementById('endEmblemCanvas'), victory);
+  const banner = document.getElementById('endBanner');
+  banner.style.borderColor = victory ? '#e8b648' : '#b8324e';
+  banner.style.background = victory ? 'rgba(48, 34, 8, 0.90)' : 'rgba(48, 8, 20, 0.92)';
+  renderPixBanner(document.getElementById('endBannerCanvas'), victory ? 'MOURNEKEEP CLAIMED' : 'SOUL CLAIMED', {
+    scale: 2, pad: 2, depth: 1,
+    colors: victory ? ['#fff6c4', '#ffd24d', '#c97814'] : ['#ffe0e6', '#ff6b85', '#b81d38'],
+    outline: '#090307', shadow: '#1a050c', cleanShadow: true
+  });
+  renderPixBanner(document.getElementById('endTitleCanvas'), victory ? 'ASCENDED!' : 'SHATTERED', {
+    scale: 7, pad: 4, depth: 4,
+    colors: victory ? ['#ffffff', '#ffe066', '#d97a16'] : ['#ffeef2', '#ff5474', '#9e0f2b'],
+    outline: '#090206', shadow: victory ? '#4a2604' : '#3b0613'
+  });
+  const sub = document.getElementById('endSubtitle');
+  sub.style.color = victory ? '#f5e2b5' : '#e0b8c4';
+  sub.textContent = victory
+    ? 'Sylarion, the Rift-Lich, turns to ash — descend deeper or return to Cindermere.'
+    : 'The vaults devour another soul. Rise anew in Cindermere.';
 
   document.getElementById('endStats').innerHTML = `
     <div class="summary-cell"><span>Hero</span><span>${CLASSES[state.hero.classId].name} · Lv.${state.hero.level}</span></div>
@@ -6236,24 +6624,24 @@ function showEndModal(victory = false) {
     <div class="summary-cell"><span>Best Score</span><span style="color:#4cc9ff;">${meta.bestScore}</span></div>
     <div class="summary-cell"><span>Floor Reached</span><span>${state.run.deepestFloor || 0}</span></div>
     <div class="summary-cell"><span>Enemies Slain</span><span>${state.run.kills}</span></div>
-    <div class="summary-cell"><span>Bosses Defeated</span><span>${state.run.bossesDefeated}</span></div>
+    <div class="summary-cell"><span>Bosses Slain</span><span>${state.run.bossesDefeated}</span></div>
     <div class="summary-cell"><span>Gold Earned</span><span>${state.run.goldEarned}g</span></div>
     <div class="summary-cell"><span>Time</span><span>${fmtTime(state.run.time)}</span></div>
   `;
   const acts = document.getElementById('endActions');
   acts.innerHTML = '';
   if (victory) {
-    acts.appendChild(mkBtn('Continue Endless', 'btn-azure', () => { closeAllModals(); }));
-    acts.appendChild(mkBtn('Return to Cindermere', 'btn-gold', () => { closeAllModals(); doTransition(() => enterTown()); }));
+    acts.appendChild(mkPixBtn('CONTINUE ENDLESS', 'btn-azure', () => { closeAllModals(); }, 2, ['#ffffff', '#d9f6ff', '#8cd4ff']));
+    acts.appendChild(mkPixBtn('RETURN TO CINDERMERE', 'btn-gold', () => { closeAllModals(); doTransition(() => enterTown()); }, 2, ['#fffde8', '#ffe48a', '#f0a830']));
   } else {
-    acts.appendChild(mkBtn(`Restart (${CLASSES[state.hero.classId].name})`, 'btn-azure', () => {
+    acts.appendChild(mkPixBtn(`RESTART (${CLASSES[state.hero.classId].name.toUpperCase()})`, 'btn-crimson', () => {
       ov.classList.add('hidden');
       startNewRun(state.hero.classId);
-    }));
-    acts.appendChild(mkBtn('Character Select', 'btn-gold', () => {
+    }, 2, ['#ffffff', '#ffdce4', '#ff9eb0']));
+    acts.appendChild(mkPixBtn('CHARACTER SELECT', 'btn-gold', () => {
       ov.classList.add('hidden');
       returnToTitle();
-    }));
+    }, 2, ['#fffde8', '#ffe48a', '#f0a830']));
   }
 }
 
