@@ -553,7 +553,7 @@ const CLASSES = {
   warrior: {
     id: 'warrior', name: 'Vrax', role: 'Riftbreaker',
     hp: 135, mp: 55, atk: 14, def: 7, spd: 92, crit: 0.12, mpRegen: 3.0,
-    dashCd: 0.95, skillCost: 18, skillCd: 2.2, atkRate: 0.31,
+    dashCd: 0.95, skillCost: 18, skillCd: 2.2, atkRate: 0.34,
     skillName: 'Ironshaker',
     desc: '3-hit broadsword fury that deflects bolts on swing 3, plus Ironshaker shockwave stun. Hits feed +4 Aether.',
     bars: { hp: 95, atk: 82, def: 90, spd: 62, mag: 40 }
@@ -3417,7 +3417,9 @@ function performAttack() {
     // Micro lunge forward
     moveWithCollision(h, Math.cos(angle) * (isFinisher ? 6 : 3), Math.sin(angle) * (isFinisher ? 6 : 3), 5.5);
     const dir = combo === 1 ? -1 : 1;
-    const sweepArc = isFinisher ? Math.PI * 1.85 : Math.PI * 1.28;
+    const sweepArc = isFinisher ? Math.PI * 1.92 : Math.PI * 1.38;
+    // Clear any previous hero-attached swing so only one physical broadsword is ever drawn
+    state.entities.slashes = state.entities.slashes.filter(s => !s.followHero);
     state.entities.slashes.push({
       x: h.x, y: h.y - 3, angle, arc: sweepArc,
       startAngle: angle - dir * sweepArc * 0.54,
@@ -3425,8 +3427,9 @@ function performAttack() {
       radius: reach, dir, followHero: true,
       isFinisher, isWhirlwind: false,
       color: isFinisher ? '#ffe066' : '#4cc9ff',
+      edgeColor: isFinisher ? '#ff9f2e' : '#1e88ff',
       coreColor: '#ffffff',
-      life: isFinisher ? 0.40 : 0.30, maxLife: isFinisher ? 0.40 : 0.30
+      life: isFinisher ? 0.54 : 0.42, maxLife: isFinisher ? 0.54 : 0.42
     });
     AudioFX.sfx.sword(combo);
     // Hit enemies inside arc
@@ -3486,19 +3489,21 @@ function performSkill() {
   h.skillCd = c.skillCd;
   const angle = getAimAngle();
   h.aimAngle = angle;
+  h.facing = Math.cos(angle) >= 0 ? 1 : -1;
 
   if (h.classId === 'warrior') {
-    // Whirlwind Slam (full 360° spinning greatsword!)
+    // Whirlwind Slam (full 720° double-spinning greatsword!)
     AudioFX.sfx.whirlwind();
     moveWithCollision(h, Math.cos(angle) * 14, Math.sin(angle) * 14, 5.5);
+    state.entities.slashes = state.entities.slashes.filter(s => !s.followHero);
     state.entities.slashes.push({
       x: h.x, y: h.y - 3, angle, arc: Math.PI * 2,
       startAngle: angle - Math.PI * 0.2,
       endAngle: angle + Math.PI * 4.0,
       radius: 40, dir: 1, followHero: true,
       isFinisher: true, isWhirlwind: true,
-      color: '#ffd24d', coreColor: '#9cf5ff',
-      life: 0.56, maxLife: 0.56
+      color: '#ffd24d', edgeColor: '#ff8a2b', coreColor: '#d9fbff',
+      life: 0.78, maxLife: 0.78
     });
     spawnRing(h.x, h.y, 48, '#ffe066', 0.34);
     spawnRing(h.x, h.y, 34, '#ff8e52', 0.25);
@@ -4635,90 +4640,129 @@ function render() {
   draws.sort((a, b) => a.y - b.y);
   for (const dr of draws) dr.fn();
 
-  // 5. Combat sword swings: tapered crescent ribbon LOCKED to exact blade tip + ghost blade afterimages + real rotating broadsword!
+  // 5. Combat sword swings: tapered crescent ribbon LOCKED to exact blade tip + ghost blade afterimages + SOLID rotating broadsword (never fades out!)
   for (const s of state.entities.slashes) {
     const p = clamp(1 - s.life / s.maxLife, 0, 1);
-    const fade = clamp((s.life / s.maxLife) * 1.55, 0, 1);
+    // Keep ribbon vivid across the full swing arc, then fade smoothly during follow-through settle
+    const trailFade = p < 0.58 ? 1 : clamp((1 - p) / 0.42, 0, 1);
     let curAngle = s.angle;
     if (s.startAngle !== undefined) {
       if (s.isWhirlwind) {
-        curAngle = lerp(s.startAngle, s.endAngle, p);
-      } else if (p < 0.14) {
-        const wp = p / 0.14;
-        curAngle = s.startAngle - s.dir * 0.22 * Math.sin(wp * Math.PI * 0.5);
-      } else if (p < 0.82) {
-        const sp = (p - 0.14) / 0.68;
+        // Smooth slight ease-out so both 360° revolutions are clearly readable
+        const wp = 1 - Math.pow(1 - p, 1.35);
+        curAngle = lerp(s.startAngle, s.endAngle, wp);
+      } else if (p < 0.12) {
+        // Crisp windup pullback
+        const wp = p / 0.12;
+        curAngle = s.startAngle - s.dir * 0.25 * Math.sin(wp * Math.PI * 0.5);
+      } else if (p < 0.66) {
+        // Main sweeping arc across full 248° / 346° curve
+        const sp = (p - 0.12) / 0.54;
         const e = sp < 0.5 ? 2 * sp * sp : 1 - Math.pow(-2 * sp + 2, 2) / 2;
-        curAngle = lerp(s.startAngle - s.dir * 0.22, s.endAngle + s.dir * 0.10, e);
+        curAngle = lerp(s.startAngle - s.dir * 0.25, s.endAngle + s.dir * 0.08, e);
+      } else if (p < 0.84) {
+        // Solid follow-through pause/recoil so the eye tracks where the sword landed
+        const fp = (p - 0.66) / 0.18;
+        curAngle = lerp(s.endAngle + s.dir * 0.08, s.endAngle, fp);
       } else {
-        const fp = (p - 0.82) / 0.18;
-        curAngle = lerp(s.endAngle + s.dir * 0.10, s.endAngle, fp);
+        // Smoothly settle from endAngle back to idle hand angle (zero snap or invisible frames!)
+        const tp = (p - 0.84) / 0.16;
+        const te = tp * tp * (3 - 2 * tp);
+        const hFace = state.hero ? state.hero.facing : (Math.cos(s.angle) >= 0 ? 1 : -1);
+        const idleAng = hFace >= 0 ? -1.05 : (-Math.PI + 1.05);
+        let diff = idleAng - s.endAngle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        curAngle = s.endAngle + diff * te;
       }
     }
     const ox = Math.round(s.x - cx), oy = Math.round(s.y - cy);
     const swordSpr = s.isFinisher ? Atlas.heldSwordHeavy : Atlas.heldSword;
-    const ext = 2 + Math.sin(p * Math.PI) * (s.isFinisher ? 5 : 3);
+    const ext = 2.5 + Math.sin(p * Math.PI) * (s.isFinisher ? 4.5 : 3);
     const hiltOffset = Math.round(ext - 4);
     const tipR = hiltOffset + (swordSpr ? swordSpr.width - 2 : s.radius);
-    const baseInnerR = hiltOffset + (swordSpr ? 9 : 10);
+    const baseInnerR = hiltOffset + (swordSpr ? 6 : 7);
 
     // Tapered crescent air-ribbon glued pixel-for-pixel from sword blade edge back along exact swept path!
-    const sweptSoFar = Math.abs(curAngle - s.startAngle);
-    const maxTrail = s.isWhirlwind ? Math.PI * 1.35 : (s.isFinisher ? Math.PI * 1.25 : Math.PI * 0.92);
+    const sweptAngle = (p >= 0.84 && !s.isWhirlwind) ? s.endAngle : curAngle;
+    const sweptSoFar = Math.abs(sweptAngle - s.startAngle);
+    const maxTrail = s.isWhirlwind ? Math.PI * 1.48 : (s.isFinisher ? Math.PI * 1.38 : Math.PI * 1.02);
     const trailSpan = Math.min(sweptSoFar, maxTrail);
-    const sweepActive = (s.isWhirlwind || p >= 0.13) && trailSpan > 0.05;
+    const sweepActive = (s.isWhirlwind || p >= 0.10) && trailSpan > 0.04;
 
     ctx.save();
-    if (sweepActive) {
-      const segs = 18;
-      // Outer colored crescent ribbon
+    if (sweepActive && trailFade > 0.02) {
+      const segs = 20;
+      const trailLead = (p >= 0.84 && !s.isWhirlwind) ? s.endAngle : curAngle;
+      // Rich saturated outer crescent backing for high contrast over stone plaza & blue portal
       ctx.beginPath();
       for (let i = 0; i <= segs; i++) {
-        const t = i / segs; // 0 = sharp tail, 1 = leading blade cutting edge
-        const a = curAngle - s.dir * trailSpan * (1 - t);
+        const t = i / segs;
+        const a = trailLead - s.dir * trailSpan * (1 - t);
+        const px = ox + Math.cos(a) * (tipR + 1.5);
+        const py = oy + Math.sin(a) * (tipR + 1.5);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      for (let i = segs; i >= 0; i--) {
+        const t = i / segs;
+        const a = trailLead - s.dir * trailSpan * (1 - t);
+        const innerR = lerp(tipR, baseInnerR - 1, Math.pow(t, 0.72));
+        ctx.lineTo(ox + Math.cos(a) * innerR, oy + Math.sin(a) * innerR);
+      }
+      ctx.closePath();
+      ctx.globalAlpha = trailFade * 0.42;
+      ctx.fillStyle = s.edgeColor || s.color;
+      ctx.fill();
+
+      // Main vivid crescent ribbon locked directly to blade tip -> inner edge
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const a = trailLead - s.dir * trailSpan * (1 - t);
         const px = ox + Math.cos(a) * tipR;
         const py = oy + Math.sin(a) * tipR;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       for (let i = segs; i >= 0; i--) {
         const t = i / segs;
-        const a = curAngle - s.dir * trailSpan * (1 - t);
-        const innerR = lerp(tipR - 0.5, baseInnerR, Math.pow(t, 0.72));
+        const a = trailLead - s.dir * trailSpan * (1 - t);
+        const innerR = lerp(tipR - 0.5, baseInnerR, Math.pow(t, 0.70));
         ctx.lineTo(ox + Math.cos(a) * innerR, oy + Math.sin(a) * innerR);
       }
       ctx.closePath();
-      ctx.globalAlpha = fade * 0.56;
+      ctx.globalAlpha = trailFade * 0.72;
       ctx.fillStyle = s.color;
       ctx.fill();
 
       // Bright razor white-hot leading edge ribbon right behind tip!
       ctx.beginPath();
-      const edgeSegs = 12;
+      const edgeSegs = 14;
       for (let i = 0; i <= edgeSegs; i++) {
         const t = i / edgeSegs;
-        const a = curAngle - s.dir * trailSpan * 0.75 * (1 - t);
+        const a = trailLead - s.dir * trailSpan * 0.78 * (1 - t);
         const px = ox + Math.cos(a) * tipR;
         const py = oy + Math.sin(a) * tipR;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       for (let i = edgeSegs; i >= 0; i--) {
         const t = i / edgeSegs;
-        const a = curAngle - s.dir * trailSpan * 0.75 * (1 - t);
+        const a = trailLead - s.dir * trailSpan * 0.78 * (1 - t);
         const rimR = lerp(tipR - 0.5, tipR - 5.5, t);
         ctx.lineTo(ox + Math.cos(a) * rimR, oy + Math.sin(a) * rimR);
       }
       ctx.closePath();
-      ctx.globalAlpha = fade * 0.90;
+      ctx.globalAlpha = trailFade * 0.94;
       ctx.fillStyle = s.coreColor || '#ffffff';
       ctx.fill();
 
-      // 3 translucent fading sword ghost afterimages following right behind the real blade!
-      if (swordSpr) {
-        for (let g = 3; g >= 1; g--) {
-          const ga = curAngle - s.dir * g * 0.22;
+      // 4 translucent fading sword ghost afterimages following right behind the real blade!
+      if (swordSpr && (s.isWhirlwind || p < 0.86)) {
+        const ghostCount = s.isFinisher ? 5 : 4;
+        for (let g = ghostCount; g >= 1; g--) {
+          const ga = trailLead - s.dir * g * 0.21;
           if (Math.abs(ga - s.startAngle) > sweptSoFar && !s.isWhirlwind) continue;
           ctx.save();
-          ctx.globalAlpha = fade * (0.42 - g * 0.10);
+          ctx.globalAlpha = trailFade * Math.max(0.08, 0.48 - g * 0.085);
           ctx.translate(ox, oy);
           ctx.rotate(ga);
           if (s.dir < 0) ctx.scale(1, -1);
@@ -4728,14 +4772,14 @@ function render() {
       }
     }
 
-    // Leading solid physical pixel-art broadsword sweeping across the entire curve!
+    // Leading SOLID physical pixel-art broadsword (NEVER fades out across the entire swing + settle!)
     if (swordSpr) {
-      ctx.globalAlpha = Math.min(1, fade * 1.9);
+      ctx.globalAlpha = 1;
       ctx.translate(ox, oy);
       ctx.rotate(curAngle);
       if (s.dir < 0) ctx.scale(1, -1);
       ctx.drawImage(swordSpr, hiltOffset, -Math.floor(swordSpr.height / 2));
-      if (p > 0.10 && p < 0.88) {
+      if (p > 0.06 && p < 0.80) {
         ctx.fillStyle = '#ffffff';
         const tipX = hiltOffset + swordSpr.width - 3;
         ctx.fillRect(tipX - 2, -1, 4, 2);
