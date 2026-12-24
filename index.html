@@ -1219,6 +1219,55 @@ function buildAtlas() {
     };
   }
 
+  // Also bake sword-free Warrior body for live gameplay so only ONE real rotating sword moves in Vrax's hand!
+  const wbPal = heroSpecs.warrior.p;
+  const wb0 = makeSprite([
+    '.....ppPP.........',
+    '....prrpP..HH.....',
+    '.....r..HHHhhH....',
+    '.......HWwhhHhk...',
+    '.......HkggggkH...',
+    '.......HkeekkH....',
+    '...R...kHBBBBHk...',
+    '..RRr.HHaAgaAHH...',
+    '.RRr.HHaAGgAaH....',
+    '.Rrr.kkAaAAaAk....',
+    '.Rr..rkaaAAak.....',
+    '.r...rHaaGGaaH....',
+    '.....rkaaAAak.....',
+    '......hHaaaaH.....',
+    '......hhH..HhH....',
+    '......hHk..kHh....',
+    '......kk....kk....',
+    '.....BBB....BBB...',
+    '.....bbb....bbb...'
+  ], wbPal);
+  const wb1 = makeSprite([
+    '.....ppPP.........',
+    '....prrpP..HH.....',
+    '.....r..HHHhhH....',
+    '.......HWwhhHhk...',
+    '.......HkggggkH...',
+    '.......HkeekkH....',
+    '...R...kHBBBBHk...',
+    '..RRr.HHaAgaAHH...',
+    '.RRr.HHaAGgAaH....',
+    '.Rrr.kkAaAAaAk....',
+    '.Rr..rkaaAAak.....',
+    '.r...rHaaGGaaH....',
+    '.....rkaaAAak.....',
+    '......hHaaaaH.....',
+    '.....hhH....HhH...',
+    '.....hHk....kHh...',
+    '....BBB......BBB..',
+    '....bbb......bbb..',
+    '..................'
+  ], wbPal);
+  Atlas.warriorBody = {
+    r: [wb0, wb1], l: [flipCanvasX(wb0), flipCanvasX(wb1)],
+    fr: [makeFlash(wb0), makeFlash(wb1)], fl: [makeFlash(flipCanvasX(wb0)), makeFlash(flipCanvasX(wb1))]
+  };
+
   // ---- Richer NPCs (Bearded Blacksmith, Emerald Witch Alchemist, Turbaned Merchant) + Critters ----
   const makeNpc = (pal, rows) => {
     const s0 = makeSprite(rows, pal);
@@ -3367,16 +3416,16 @@ function performAttack() {
     // Micro lunge forward
     moveWithCollision(h, Math.cos(angle) * (isFinisher ? 6 : 3), Math.sin(angle) * (isFinisher ? 6 : 3), 5.5);
     const dir = combo === 1 ? -1 : 1;
-    const sweepArc = isFinisher ? Math.PI * 1.55 : Math.PI * 1.05;
+    const sweepArc = isFinisher ? Math.PI * 1.60 : Math.PI * 1.15;
     state.entities.slashes.push({
       x: h.x, y: h.y - 3, angle, arc: sweepArc,
-      startAngle: angle - dir * sweepArc * 0.52,
-      endAngle: angle + dir * sweepArc * 0.52,
+      startAngle: angle - dir * sweepArc * 0.56,
+      endAngle: angle + dir * sweepArc * 0.56,
       radius: reach, dir, followHero: true,
       isFinisher, isWhirlwind: false,
       color: isFinisher ? '#ffe066' : '#6be8ff',
       coreColor: '#ffffff',
-      life: isFinisher ? 0.25 : 0.19, maxLife: isFinisher ? 0.25 : 0.19
+      life: isFinisher ? 0.36 : 0.28, maxLife: isFinisher ? 0.36 : 0.28
     });
     AudioFX.sfx.sword(combo);
     // Hit enemies inside arc
@@ -3444,11 +3493,11 @@ function performSkill() {
     state.entities.slashes.push({
       x: h.x, y: h.y - 3, angle, arc: Math.PI * 2,
       startAngle: angle - Math.PI * 0.2,
-      endAngle: angle + Math.PI * 2.4,
+      endAngle: angle + Math.PI * 3.8,
       radius: 40, dir: 1, followHero: true,
       isFinisher: true, isWhirlwind: true,
       color: '#ffd24d', coreColor: '#9cf5ff',
-      life: 0.36, maxLife: 0.36
+      life: 0.52, maxLife: 0.52
     });
     spawnRing(h.x, h.y, 48, '#ffe066', 0.34);
     spawnRing(h.x, h.y, 34, '#ff8e52', 0.25);
@@ -4579,46 +4628,60 @@ function render() {
   draws.sort((a, b) => a.y - b.y);
   for (const dr of draws) dr.fn();
 
-  // 5. Combat sword swings (trailing air smear + ACTUAL rotating pixel broadsword!), rings, projectiles & particles
+  // 5. Combat sword swings (smooth 3-phase windup -> full sweep -> follow-through!), rings, projectiles & particles
   for (const s of state.entities.slashes) {
     const p = clamp(1 - s.life / s.maxLife, 0, 1);
-    const fade = clamp((s.life / s.maxLife) * 1.45, 0, 1);
-    // Snappy easeOutCubic whip curve!
-    const eased = 1 - Math.pow(1 - p, 3);
+    const fade = clamp((s.life / s.maxLife) * 1.55, 0, 1);
+    let curAngle = s.angle;
+    if (s.startAngle !== undefined) {
+      if (s.isWhirlwind) {
+        // Smooth full double-spin around hero!
+        curAngle = lerp(s.startAngle, s.endAngle, p);
+      } else if (p < 0.16) {
+        // Crisp windup pull-back
+        const wp = p / 0.16;
+        curAngle = s.startAngle - s.dir * 0.26 * Math.sin(wp * Math.PI * 0.5);
+      } else if (p < 0.80) {
+        // Smooth clearly visible full-arc sweep!
+        const sp = (p - 0.16) / 0.64;
+        const e = sp < 0.5 ? 2 * sp * sp : 1 - Math.pow(-2 * sp + 2, 2) / 2;
+        curAngle = lerp(s.startAngle - s.dir * 0.26, s.endAngle + s.dir * 0.14, e);
+      } else {
+        // Follow-through settle
+        const fp = (p - 0.80) / 0.20;
+        curAngle = lerp(s.endAngle + s.dir * 0.14, s.endAngle, fp);
+      }
+    }
     const ox = Math.round(s.x - cx), oy = Math.round(s.y - cy);
-    const curAngle = s.startAngle !== undefined ? lerp(s.startAngle, s.endAngle, eased) : s.angle;
-    const trailSpan = s.isWhirlwind ? Math.PI * 1.15 : (s.isFinisher ? Math.PI * 0.92 : Math.PI * 0.62);
-    const trailStart = curAngle - s.dir * trailSpan * Math.min(1, p * 2.1);
+    const trailSpan = s.isWhirlwind ? Math.PI * 1.15 : (s.isFinisher ? Math.PI * 0.90 : Math.PI * 0.65);
+    const sweepActive = s.isWhirlwind || p >= 0.14;
+    const trailFactor = s.isWhirlwind ? Math.min(1, p * 2.5) : clamp((p - 0.14) * 2.4, 0, 1);
+    const trailStart = curAngle - s.dir * trailSpan * trailFactor;
 
     ctx.save();
-    // Crescent air-smear trail following right behind the blade edge!
-    const a0 = s.dir > 0 ? trailStart : curAngle;
-    const a1 = s.dir > 0 ? curAngle : trailStart;
-    ctx.globalAlpha = fade * 0.55;
-    ctx.strokeStyle = s.color;
-    ctx.lineWidth = Math.max(2, (s.isFinisher ? 9 : 7) * fade);
-    ctx.beginPath();
-    ctx.arc(ox, oy, s.radius * 0.78, a0, a1);
-    ctx.stroke();
+    if (sweepActive) {
+      const a0 = s.dir > 0 ? trailStart : curAngle;
+      const a1 = s.dir > 0 ? curAngle : trailStart;
+      ctx.globalAlpha = fade * 0.58;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = Math.max(2, (s.isFinisher ? 9 : 7) * fade);
+      ctx.beginPath(); ctx.arc(ox, oy, s.radius * 0.78, a0, a1); ctx.stroke();
 
-    ctx.globalAlpha = fade * 0.92;
-    ctx.strokeStyle = s.coreColor || '#ffffff';
-    ctx.lineWidth = Math.max(1, 2.5 * fade);
-    ctx.beginPath();
-    ctx.arc(ox, oy, s.radius * 0.94, a0, a1);
-    ctx.stroke();
+      ctx.globalAlpha = fade * 0.94;
+      ctx.strokeStyle = s.coreColor || '#ffffff';
+      ctx.lineWidth = Math.max(1, 2.5 * fade);
+      ctx.beginPath(); ctx.arc(ox, oy, s.radius * 0.95, a0, a1); ctx.stroke();
+    }
 
-    // Actual physical rotating pixel-art broadsword sweeping through the arc!
+    // Actual physical rotating pixel-art broadsword sweeping through the entire arc!
     const swordSpr = s.isFinisher ? Atlas.heldSwordHeavy : Atlas.heldSword;
     if (swordSpr) {
-      ctx.globalAlpha = Math.min(1, fade * 1.7);
+      ctx.globalAlpha = Math.min(1, fade * 1.85);
       ctx.translate(ox, oy);
       ctx.rotate(curAngle);
-      // Slight radial reach extension mid-swing for extra weight!
       const ext = 2 + Math.sin(p * Math.PI) * (s.isFinisher ? 5 : 3);
       ctx.drawImage(swordSpr, Math.round(ext - 4), -Math.floor(swordSpr.height / 2));
-      // Razor tip sparkle glint
-      if (p < 0.75) {
+      if (p > 0.12 && p < 0.82) {
         ctx.fillStyle = '#ffffff';
         const tipX = Math.round(ext + swordSpr.width - 5);
         ctx.fillRect(tipX - 1, -1, 3, 2);
@@ -5031,7 +5094,7 @@ function drawProp(p, cx, cy) {
 
 function drawHero(h, cx, cy) {
   if (h.invuln > 0 && Math.floor(state.time * 24) % 2 === 0 && h.dashTimer <= 0) ctx.globalAlpha = 0.6;
-  const set = Atlas.heroes[h.classId];
+  const set = (h.classId === 'warrior' && Atlas.warriorBody) ? Atlas.warriorBody : Atlas.heroes[h.classId];
   const fIdx = h.moving ? (Math.floor(h.anim) & 1) : 0;
   const key = h.flash > 0 ? (h.facing >= 0 ? 'fr' : 'fl') : (h.facing >= 0 ? 'r' : 'l');
   const spr = set[key][fIdx];
@@ -5044,12 +5107,21 @@ function drawHero(h, cx, cy) {
   ctx.save();
   if (activeSwing) {
     const sp = 1 - activeSwing.life / activeSwing.maxLife;
-    const tilt = (activeSwing.dir || 1) * (1 - sp) * 0.16;
+    const tilt = (activeSwing.dir || 1) * Math.sin(sp * Math.PI) * 0.22;
     ctx.translate(sx + leanX, sy + leanY);
     ctx.rotate(tilt);
     ctx.drawImage(spr, -Math.floor(spr.width / 2), -spr.height + 7 + bob);
   } else {
     ctx.drawImage(spr, sx - Math.floor(spr.width / 2), sy - spr.height + 7 + bob);
+    // Live idle/walk broadsword held in Vrax's hand (moves & breathes with him!)
+    if (h.classId === 'warrior' && Atlas.heldSword) {
+      const sway = h.moving ? Math.sin(h.anim * 1.5) * 0.24 : Math.sin(state.time * 3.2) * 0.08;
+      const idleAng = h.facing >= 0 ? (-1.05 + sway) : (-Math.PI + 1.05 - sway);
+      ctx.translate(sx + h.facing * 5, sy - 3 + bob);
+      ctx.rotate(idleAng);
+      if (h.facing < 0) ctx.scale(1, -1);
+      ctx.drawImage(Atlas.heldSword, -4, -Math.floor(Atlas.heldSword.height / 2));
+    }
   }
   ctx.restore();
   // Active buff subtle aura ring
