@@ -2193,6 +2193,115 @@ function paintAutumnOak(g, cx, baseY, rng) {
     }
   }
 }
+function paintBlossomTree(g, cx, baseY, palette, scale = 1, rng = mulberry32(77)) {
+  // Painterly sakura / wisteria / peach blossom tree matching paintAutumnOak's 5-stop cluster style
+  const s = scale;
+  g.fillStyle = 'rgba(7,12,24,0.44)';
+  g.beginPath(); g.ellipse(cx, baseY + 3, Math.round(28 * s), Math.round(8 * s), 0, 0, Math.PI * 2); g.fill();
+  // Gnarled dark bark trunk & arching boughs
+  const tw = Math.max(4, Math.round(7 * s)), th = Math.round(24 * s);
+  g.fillStyle = '#24151c'; g.fillRect(cx - Math.floor(tw / 2), baseY - th, tw, th + 2);
+  g.fillStyle = '#472a33'; g.fillRect(cx - Math.floor(tw / 2) + 1, baseY - th + 2, Math.max(2, Math.floor(tw * 0.55)), th - 2);
+  g.fillStyle = '#382028';
+  g.fillRect(cx - Math.round(11 * s), baseY - Math.round(24 * s), Math.round(10 * s), 3);
+  g.fillRect(cx + 2, baseY - Math.round(26 * s), Math.round(10 * s), 3);
+  // 5-stop shaded blossom canopy clusters (deep shadow -> rich mid -> pastel -> sunlit cream-white tips)
+  const blobs = [
+    [-16, -33, 14], [0, -43, 17], [16, -32, 14],
+    [-9, -24, 12], [11, -23, 12], [0, -30, 18],
+    [-21, -24, 9], [21, -24, 9], [-6, -49, 10], [8, -47, 10]
+  ];
+  for (const [bx, by, r] of blobs) {
+    const ox = Math.round(cx + bx * s), oy = Math.round(baseY + by * s), rr = Math.max(4, Math.round(r * s));
+    for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) {
+      const d = Math.hypot(dx, dy) / rr;
+      const n = hash2(ox + dx, oy + dy);
+      if (d > 1.0 - n * 0.30) continue;
+      const lit = (-dy / rr * 0.58 - dx / rr * 0.24) + (hash2(dx * 3 + ox, dy * 3 + oy) - 0.5) * 0.65;
+      const idx = lit > 0.36 ? 4 : lit > 0.10 ? 3 : lit > -0.18 ? 2 : lit > -0.45 ? 1 : 0;
+      g.fillStyle = palette[idx];
+      g.fillRect(ox + dx, oy + dy, 1, 1);
+    }
+  }
+  // Delicate hanging blossom tips around underside of canopy
+  for (let i = -2; i <= 2; i++) {
+    if (rng() < 0.25) continue;
+    const tx = Math.round(cx + i * 8 * s), ty = Math.round(baseY - 17 * s);
+    const len = randInt(rng, 3, Math.max(4, Math.round(7 * s)));
+    for (let k = 0; k < len; k++) {
+      g.fillStyle = k % 2 === 0 ? palette[3] : palette[4];
+      g.fillRect(tx + (k & 1 ? 0 : 1), ty + k, 1, 1);
+    }
+  }
+  // Scattered fallen blossom petal carpet around roots
+  const pc = Math.round(24 * s);
+  for (let i = 0; i < pc; i++) {
+    const px = Math.round(cx + (rng() - 0.5) * 52 * s);
+    const py = Math.round(baseY + (rng() - 0.25) * 14 * s);
+    g.fillStyle = rng() < 0.45 ? palette[4] : palette[3];
+    g.fillRect(px, py, rng() < 0.3 ? 2 : 1, 1);
+  }
+}
+
+function paintFlowerPatch(g, cx, cy, count, radiusX, radiusY, palettes, rng) {
+  // Lush layered mossy foliage tuft + multi-pixel shaded blossoms & stems
+  for (let i = 0; i < count; i++) {
+    const a = rng() * Math.PI * 2;
+    const d = Math.sqrt(rng());
+    const fx = Math.round(cx + Math.cos(a) * radiusX * d);
+    const fy = Math.round(cy + Math.sin(a) * radiusY * d);
+    // Soft green leaf bed beneath bloom
+    g.fillStyle = rng() < 0.45 ? '#163d2d' : '#245e3d';
+    g.fillRect(fx - 2, fy, 5, 2);
+    g.fillStyle = '#3c8c51';
+    g.fillRect(fx - 1, fy - 1, 3, 2);
+    // Tiny stem
+    const h = randInt(rng, 1, 3);
+    g.fillStyle = '#2d7544';
+    g.fillRect(fx, fy - h, 1, h);
+    // 3-stop crisp blossom head (rosette / tulip / star shapes!)
+    const pal = pick(rng, palettes);
+    const by = fy - h - 1;
+    const style = randInt(rng, 0, 2);
+    if (style === 0) {
+      // 4-petal rosette bloom
+      g.fillStyle = pal[0]; g.fillRect(fx - 2, by, 5, 3);
+      g.fillStyle = pal[1]; g.fillRect(fx - 1, by - 1, 3, 3);
+      g.fillStyle = pal[2]; g.fillRect(fx, by, 1, 1);
+    } else if (style === 1) {
+      // Tall twin bud / foxglove spike
+      g.fillStyle = pal[0]; g.fillRect(fx - 1, by - 2, 3, 4);
+      g.fillStyle = pal[1]; g.fillRect(fx, by - 3, 2, 3);
+      g.fillStyle = pal[2]; g.fillRect(fx, by - 2, 1, 1);
+    } else {
+      // Compact starflower
+      g.fillStyle = pal[1]; g.fillRect(fx - 1, by, 3, 1); g.fillRect(fx, by - 1, 1, 3);
+      g.fillStyle = pal[2]; g.fillRect(fx, by, 1, 1);
+    }
+  }
+}
+
+function paintVineGarland(g, x0, x1, y, palettes, rng, dropMin = 4, dropMax = 9) {
+  // Draped leafy flower vine & hanging blossoms under awnings/eaves
+  for (let x = x0; x <= x1; x += 2) {
+    const sway = Math.round(Math.sin((x - x0) * 0.24) * 1.4);
+    g.fillStyle = (x & 2) ? '#235e3e' : '#3a8c54';
+    g.fillRect(x, y + sway, 2, 2);
+    if ((x - x0) % 6 === 0) {
+      const len = randInt(rng, dropMin, dropMax);
+      const pal = pick(rng, palettes);
+      for (let dy = 1; dy <= len; dy++) {
+        g.fillStyle = dy < 3 ? '#2c7046' : (dy < len ? pal[1] : pal[2]);
+        g.fillRect(x + (dy & 1), y + sway + dy, dy === len ? 1 : 2, 1);
+      }
+    } else if (rng() < 0.35) {
+      const pal = pick(rng, palettes);
+      g.fillStyle = pal[1]; g.fillRect(x, y + sway + 1, 2, 2);
+      g.fillStyle = pal[2]; g.fillRect(x, y + sway + 1, 1, 1);
+    }
+  }
+}
+
 function paintHangingSign(g, x, y, icon) {
   // Wrought-iron scroll bracket + oval framed icon sign
   g.fillStyle = '#181a24'; g.fillRect(x - 14, y - 16, 28, 2); g.fillRect(x - 12, y - 14, 2, 10);
@@ -2305,17 +2414,43 @@ function buildTown() {
     g.fillStyle = 'rgba(255,236,196,0.16)'; g.fillRect(sx, sy, sw - 1, 1);
     if (rng() < 0.22) { g.fillStyle = '#2d6e44'; g.fillRect(sx + randInt(rng, 0, sw - 2), sy + sh - 1, 3, 2); }
   }
-  // Scattered golden autumn leaves & purple/teal ground wildflowers!
-  for (let i = 0; i < 200; i++) {
-    const lx = randInt(rng, 10, 620), ly = randInt(rng, 100, 355);
-    if (rng() < 0.65) {
+  // Scattered golden autumn leaves, fallen sakura petals & vivid ground wildflowers!
+  const flPals = [
+    ['#b82e6c', '#ff75b5', '#ffe8f4'], // sakura pink
+    ['#5e34a8', '#b580ff', '#f0e2ff'], // wisteria lavender
+    ['#c96218', '#ffbd38', '#fff3a8'], // golden marigold
+    ['#2069b8', '#68ccff', '#e8f9ff'], // moon-blue forget-me-not
+    ['#9e1c38', '#ff476e', '#ffc7d4']  // crimson rose
+  ];
+  for (let i = 0; i < 250; i++) {
+    const lx = randInt(rng, 10, 625), ly = randInt(rng, 98, 358);
+    const roll = rng();
+    if (roll < 0.36) {
       g.fillStyle = pick(rng, ['#c96228', '#e8a238', '#9c3622', '#ffd266']);
       g.fillRect(lx, ly, 2, 1);
+    } else if (roll < 0.72) {
+      g.fillStyle = pick(rng, ['#ff8ec4', '#ffc7e2', '#ffeef6', '#d6b0ff', '#ffcb80']);
+      g.fillRect(lx, ly, rng() < 0.35 ? 2 : 1, 1);
     } else {
-      g.fillStyle = pick(rng, ['#8d6be8', '#c496ff', '#5ec4a8', '#ff9ec2']);
-      g.fillRect(lx, ly, 2, 2);
+      const p = pick(rng, flPals);
+      g.fillStyle = p[1]; g.fillRect(lx, ly, 2, 2);
+      g.fillStyle = p[2]; g.fillRect(lx, ly, 1, 1);
     }
   }
+  // Lush layered wildflower beds framing paths, ruins, and mossy grass (keeps compass plaza & walkways clear!)
+  paintFlowerPatch(g, 134, 140, 12, 22, 10, flPals, rng);        // blacksmith courtyard border
+  paintFlowerPatch(g, 200, 128, 10, 12, 9, [flPals[1], flPals[3], flPals[0]], rng); // Riftveil west step edge
+  paintFlowerPatch(g, 322, 130, 10, 14, 10, [flPals[1], flPals[3], flPals[0]], rng); // Riftveil east step edge
+  paintFlowerPatch(g, 102, 208, 9, 14, 10, [flPals[2], flPals[4], flPals[0]], rng);  // south of campfire stone rim
+  paintFlowerPatch(g, 102, 266, 8, 12, 8, [flPals[0], flPals[2], flPals[4]], rng);   // between Zoltik & Mire Dock
+  paintFlowerPatch(g, 226, 256, 8, 14, 8, [flPals[0], flPals[2], flPals[1]], rng);   // west bridge approach
+  paintFlowerPatch(g, 336, 258, 10, 18, 8, [flPals[0], flPals[1], flPals[3]], rng);  // east bridge & below Iron Vault fence
+  paintFlowerPatch(g, 412, 232, 12, 26, 11, flPals, rng);        // river bank east of stash
+  paintFlowerPatch(g, 480, 238, 11, 24, 10, [flPals[0], flPals[2], flPals[4]], rng); // near training dummy yard
+  paintFlowerPatch(g, 354, 334, 12, 26, 12, [flPals[1], flPals[3], flPals[0]], rng); // south riverbank below bridge
+  paintFlowerPatch(g, 540, 310, 11, 26, 12, [flPals[0], flPals[1], flPals[2]], rng); // beneath pine/autumn oak corner
+  paintFlowerPatch(g, 24, 344, 10, 22, 10, flPals, rng);         // bottom-left bank
+  paintFlowerPatch(g, 198, 348, 10, 22, 9, [flPals[0], flPals[3], flPals[2]], rng);  // below rowboat shore
 
   // 4. Winding Diagonal Woodland Stream Base (painterly multi-tone teal/cobalt!)
   const riverY = x => {
@@ -2453,6 +2588,12 @@ function buildTown() {
   g.fillStyle = '#5ce8ff'; g.fillRect(58, 256, 4, 8);
   g.fillStyle = '#a87d4a'; g.fillRect(68, 274, 14, 18);
   g.fillStyle = '#c99b63'; g.fillRect(69, 275, 10, 4);
+  // Draped marigold & crimson rose garland across Merchant canopy trim!
+  paintVineGarland(g, 6, 82, 245, [
+    ['#a84b14', '#ffbe38', '#fff3a8'],
+    ['#8f1832', '#ff476e', '#ffc7d4'],
+    ['#b82e6c', '#ff75b5', '#ffe8f4']
+  ], rng, 3, 7);
 
   // 8. ALCHEMIST GOTHIC TURRET COTTAGE (Upper-Right!) — iconic teal shingled roof + rose window!
   // Weathered timber-and-stone facade with framing beams
@@ -2515,19 +2656,33 @@ function buildTown() {
     g.fillStyle = vialCols[((vx / 7) + 3) % vialCols.length];
     g.fillRect(414 + vx, 137, 3, 6);
   }
-  // Lush layered lavender & herb bed neatly tucked under the left facade!
-  g.fillStyle = '#1f161a'; g.fillRect(346, 160, 50, 10);
-  for (let hx = 348; hx < 394; hx += 5) {
-    g.fillStyle = '#2c6b42'; g.fillRect(hx, 154, 4, 12);
-    g.fillStyle = (hx & 1) ? '#a670f5' : '#debdff'; g.fillRect(hx + 1, 148 + (hx % 4), 2, 7);
+  // Lush overflowing lavender, foxglove, sakura & marigold flower bed under left facade!
+  g.fillStyle = '#1f161a'; g.fillRect(344, 160, 56, 11);
+  for (let hx = 346; hx < 398; hx += 4) {
+    g.fillStyle = '#1f5436'; g.fillRect(hx, 154, 4, 13);
+    g.fillStyle = '#38874e'; g.fillRect(hx + 1, 153, 2, 6);
+    const bCol = (hx % 12 === 0) ? ['#ff75b5', '#ffe8f4'] : (hx % 8 === 0) ? ['#ffbe38', '#fff3a8'] : ['#a670f5', '#f0dfff'];
+    const bh = 146 + (hx % 5);
+    g.fillStyle = bCol[0]; g.fillRect(hx, bh, 3, 9);
+    g.fillStyle = bCol[1]; g.fillRect(hx + 1, bh, 1, 4);
   }
+  // Trailing wisteria & pink rose garlands draped along the Alchemist's striped awning!
+  paintVineGarland(g, 404, 502, 129, [
+    ['#5e34a8', '#b580ff', '#f0e2ff'],
+    ['#b82e6c', '#ff75b5', '#ffe8f4']
+  ], rng, 4, 10);
   // Hanging glowing emerald potion flask sign!
   paintHangingSign(g, 354, 98, 'potion');
   // Timber crates & oak barrel right of cauldron
   g.drawImage(Atlas.barrel, 412, 198); g.drawImage(Atlas.crate, 428, 200);
-  // Wooden fence railing along river behind Stash!
+  // Wooden fence railing along river behind Stash + climbing rose & bluebell blooms!
   g.fillStyle = '#472c1b'; g.fillRect(326, 240, 68, 4); g.fillRect(326, 250, 68, 3);
   for (let rxp = 328; rxp <= 392; rxp += 16) { g.fillStyle = '#5c3b24'; g.fillRect(rxp, 236, 4, 24); }
+  paintVineGarland(g, 328, 392, 240, [
+    ['#9e1c38', '#ff4f7d', '#ffd4e0'],
+    ['#b82e6c', '#ff80be', '#fff0f7'],
+    ['#2069b8', '#68ccff', '#e8f9ff']
+  ], rng, 3, 7);
 
   // 9. Wooden Fishing Pier & Torch-Lit Timber Plank Bridge!
   // Fishing pier (x: 112..166, y: 278..330)
@@ -2554,13 +2709,24 @@ function buildTown() {
   g.fillStyle = '#3b2b24'; g.fillRect(246, 266, 5, 102); g.fillRect(315, 266, 5, 102);
   g.fillStyle = '#855c3c'; g.fillRect(247, 266, 2, 102); g.fillRect(316, 266, 2, 102);
 
-  // 10. Dense Right-Side Atmospheric Forest + Hero Crimson Autumn Oak!
+  // 10. Dense Right-Side Atmospheric Forest + Hero Crimson Autumn Oak + Blooming Sakura / Wisteria Trees!
+  const sakuraPal  = ['#47132d', '#8c2658', '#d65594', '#ff9ec9', '#fff0f7'];
+  const wisteriaPal = ['#261442', '#522b8c', '#8c57d9', '#cca8ff', '#f7efff'];
+  const peachPal   = ['#4a1b24', '#943540', '#de6d6b', '#ffba9e', '#fff2e6'];
+
+  // Left-north courtyard hero Sakura tree nestled between Blacksmith signs & The Riftveil banner
+  paintBlossomTree(g, 168, 114, sakuraPal, 0.96, rng);
+  // Compact flowering cherry sapling tucked cleanly between Zoltik stall & Mire Dock
+  paintBlossomTree(g, 98, 252, peachPal, 0.56, rng);
+  // East forest twilight pines, lilac Wisteria blossom, peach blossom & crimson Autumn Oak!
   paintSpruce(g, 562, 232, 140, 44, rng, 0);
   paintSpruce(g, 608, 250, 152, 48, rng, 1);
   paintSpruce(g, 534, 185, 118, 36, rng, 0);
+  paintBlossomTree(g, 532, 166, wisteriaPal, 0.86, rng);
   paintSpruce(g, 586, 358, 134, 44, rng, 1);
   paintSpruce(g, 632, 366, 145, 48, rng, 0);
   paintSpruce(g, 540, 358, 92, 30, rng, 0);
+  paintBlossomTree(g, 532, 294, sakuraPal, 0.84, rng);
   paintAutumnOak(g, 486, 316, rng);
 
   // 11. Foreground Dark-Slate Gothic Rooftop Peaks framing bottom-right (cinematic depth!)
@@ -2600,6 +2766,9 @@ function buildTown() {
   lights.push({ x: 438, y: 142, r: 86, color: 'warm', flicker: true });  // warm apothecary shelf
   lights.push({ x: 400, y: 196, r: 68, color: 'purple', flicker: true });// bubbling pink cauldron!
   lights.push({ x: 356, y: 100, r: 44, color: 'green', flicker: true }); // emerald potion flask sign!
+  lights.push({ x: 168, y: 84, r: 56, color: 'purple', flicker: false }); // soft moonlit sakura canopy tint
+  lights.push({ x: 532, y: 138, r: 52, color: 'purple', flicker: false });// soft wisteria canopy glow
+  lights.push({ x: 532, y: 264, r: 54, color: 'purple', flicker: false });// soft eastern sakura glow
 
   // Blue hanging street lantern post between Gate & Alchemist
   props.push({ kind: 'lanternBlue', x: 328, y: 160 });
@@ -4821,11 +4990,11 @@ function render() {
   }
   ctx.globalAlpha = 1;
 
-  // 6. Atmospheric lighting pass + subtle Oakhaven diagonal rain streaks!
+  // 6. Atmospheric lighting pass + subtle diagonal rain streaks + drifting sakura/wisteria blossom petals!
   renderLighting(m, cx, cy);
   if (m.type === 'town') {
     ctx.save();
-    ctx.strokeStyle = 'rgba(180, 224, 255, 0.24)';
+    ctx.strokeStyle = 'rgba(180, 224, 255, 0.22)';
     ctx.lineWidth = 1;
     for (let i = 0; i < 65; i++) {
       const rx = ((i * 97 + state.time * 88) % (VW + 40)) - 20;
@@ -4834,6 +5003,35 @@ function render() {
       ctx.moveTo(rx, ry);
       ctx.lineTo(rx - 3, ry + 8);
       ctx.stroke();
+    }
+    // Delicate drifting sakura, peach & lavender blossom petals fluttering in the twilight breeze!
+    const petalCols = ['#ff9ec9', '#ffd4ea', '#fff5fa', '#d8b8ff', '#ffccb3'];
+    for (let i = 0; i < 36; i++) {
+      const spX = 14 + (i % 5) * 4.5;
+      const spY = 12 + (i % 4) * 3.8;
+      const flutter = Math.sin(state.time * (1.8 + (i % 3) * 0.5) + i * 1.7) * 9;
+      const px = ((i * 83 + state.time * spX + flutter) % (VW + 24) + (VW + 24)) % (VW + 24) - 12;
+      const py = ((i * 53 + state.time * spY) % (VH + 20)) - 10;
+      const tumble = Math.sin(state.time * 3.6 + i) > 0;
+      ctx.globalAlpha = 0.72 + (i % 3) * 0.09;
+      ctx.fillStyle = petalCols[i % petalCols.length];
+      ctx.fillRect(Math.round(px), Math.round(py), tumble ? 3 : 2, tumble ? 2 : 1);
+      if (i % 4 === 0) {
+        ctx.fillStyle = '#fff9fc';
+        ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
+      }
+    }
+    // Soft twinkling golden/pink fairy pollen motes around flower beds & blossom canopies!
+    const moteSpots = [[168, 92], [134, 140], [372, 152], [412, 224], [532, 144], [532, 268], [336, 252], [98, 240]];
+    for (let i = 0; i < moteSpots.length * 2; i++) {
+      const [mx, my] = moteSpots[i % moteSpots.length];
+      const phase = state.time * (1.5 + (i % 3) * 0.35) + i * 2.1;
+      const ox = mx - cx + Math.sin(phase) * 14;
+      const oy = my - cy + Math.cos(phase * 0.8) * 9;
+      const tw = 0.25 + 0.65 * Math.max(0, Math.sin(phase * 2.1));
+      ctx.globalAlpha = tw;
+      ctx.fillStyle = (i % 2 === 0) ? '#ffe899' : '#ffb8df';
+      ctx.fillRect(Math.round(ox), Math.round(oy), i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1);
     }
     ctx.restore();
   }
@@ -4954,6 +5152,28 @@ function drawTownRiver(m, cx, cy) {
       ctx.fillStyle = rf.c;
       ctx.fillRect(Math.round(rf.x - cx + wob - 6), Math.round(ryBase + dy), 12, 2);
     }
+  }
+  // Floating lily pads & blooming pink/white lotus water lilies positioned cleanly in open sparkling stream!
+  const lotuses = [
+    [60, 318, 0], [92, 332, 1], [176, 326, 0], [232, 312, 1],
+    [346, 290, 0], [382, 284, 1], [438, 274, 0], [546, 252, 1], [594, 242, 0]
+  ];
+  for (let i = 0; i < lotuses.length; i++) {
+    const [lx0, ly0, kind] = lotuses[i];
+    const lx = Math.round(lx0 - cx);
+    const ly = Math.round(ly0 - cy + Math.sin(state.time * 1.9 + i * 1.3) * 0.9);
+    // Dark shadow + notched jade lily pad
+    ctx.fillStyle = 'rgba(6, 20, 34, 0.45)';
+    ctx.beginPath(); ctx.ellipse(lx, ly + 1, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1d6946';
+    ctx.beginPath(); ctx.ellipse(lx, ly, 6, 3, 0, 0.25, Math.PI * 2 - 0.15); ctx.lineTo(lx, ly); ctx.fill();
+    ctx.fillStyle = '#4fc278'; ctx.fillRect(lx - 3, ly - 1, 4, 1);
+    // Blooming lotus petals clearly visible over the water
+    ctx.fillStyle = kind === 0 ? '#ff6ea8' : '#ffe3f0';
+    ctx.fillRect(lx - 3, ly - 3, 6, 2);
+    ctx.fillStyle = kind === 0 ? '#ffd4ea' : '#ffffff';
+    ctx.fillRect(lx - 2, ly - 4, 4, 2);
+    ctx.fillStyle = '#ffe066'; ctx.fillRect(lx, ly - 3, 1, 1);
   }
   ctx.globalAlpha = 1;
   // Moored wooden rowboat bobbing gently beside the fishing pier (clearly visible above bottom dock!)
